@@ -8,6 +8,8 @@ docker compose run --rm yanki python experiments/alt_eval.py --skip-bc --split t
 docker compose run --rm yanki python experiments/alt_eval.py --skip-bc --grid --download  # §8.3 adayları
 ```
 
+`--grid` BLIP-2'yi de içerir. SRS §8.3 ağır karşılaştırmayı Colab ya da Kaggle GPU'suna bırakır; yerelde CPU'da çalıştırmayın.
+
 ## Nasıl üretildi (sınırları okunmadan sonuç aktarılmamalı)
 
 SRS §8.1 iki kişinin bağımsız etiketlemesini ister. Bu set **öyle üretilmedi**:
@@ -39,6 +41,10 @@ Her sınıf yarı yarıya `dev` ve `test` olarak ayrılmıştır (84 + 84). Sayf
 4. `alt_eval.py` kappa'yı yalnızca bu 60 satır üzerinden hesaplar. Dosya yoksa kappa "bekliyor" yazılır.
 
 Uyuşmazlık olan satırlar danışmanla görüşülüp `label` sütununda uzlaşılan değer yazılır; `label_a` ve `labels_b.csv` değiştirilmez.
+
+**Sıra:** önce ikinci etiketleme ve uzlaşma, sonra eşik kalibrasyonu. Tersi yapılırsa eşikler sonradan değişebilecek etiketlere ayarlanmış olur.
+
+`blind/index.html` bir veri seti aracıdır; Yankı'nın arayüzü ya da raporu değildir ve NFR-10 kapsamında sayılmaz. Görsellerinin alt metni bilerek açıklayıcı değildir ("Soru N için etiketlenecek görsel"), çünkü açıklama cevabı verirdi. Bu yüzden Yankı ile taranınca kural ve klavye bulgusu çıkmaz, ama 60 görselin hepsi alt metin bulgusu üretir (10 kesin "uyumsuz"). Bu yer tutucunun "yetersiz" yerine çoğu kez "uyumsuz" çıkması, ölçümde görülen sınıf karışıklığının bir örneğidir.
 
 ## Biçim
 

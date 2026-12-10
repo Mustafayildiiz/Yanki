@@ -424,7 +424,8 @@ def analyze(
             if plan.status == "rule_only":
                 rec.status, rec.reason = "rule_only", plan.reason
                 check = plan.rule_check or "missing"
-                rec.label = "eksik" if check == "missing" else "yetersiz"
+                # Dosya adı ve boş ifade "uyumsuz" sayılır (kullanıcı kararı, 2026-12-10).
+                rec.label = "eksik" if check == "missing" else "uyumsuz"
                 rec.confidence = cfg.rule_confidence[check]  # type: ignore[index]
                 findings.append(
                     _rule_finding(

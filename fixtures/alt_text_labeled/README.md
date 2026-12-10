@@ -25,11 +25,11 @@ SRS §8.1 iki kişinin bağımsız etiketlemesini ister. Bu set **öyle üretilm
 | Sınıf | Satır | Alt tür (`variant`) |
 | --- | --- | --- |
 | uygun | 48 | `ayrintili` 39, `kisa` 9 |
-| yetersiz | 48 | `kapsayici` 38 (ilgili ama genel), `genel_ifade` 10 (dosya adı, "resim", "photo") |
-| uyumsuz | 48 | `yakin` 29 (yakın konu, yanlış özne), `uzak` 19 |
+| yetersiz | 38 | `kapsayici` 38 (ilgili ama genel) |
+| uyumsuz | 58 | `yakin` 29 (yakın konu, yanlış özne), `uzak` 19, `genel_ifade` 10 (dosya adı, "resim", "photo") |
 | eksik | 24 | `alt_yok` |
 
-Her sınıf yarı yarıya `dev` ve `test` olarak ayrılmıştır (84 + 84). Sayfa dili 126 satırda `tr`, 42 satırda `en`'dir.
+Sayılar uzlaşılmış `label` sütununa göredir. Yapımda (`label_a`) üç model sınıfı 48'erdi ve her sınıf yarı yarıya `dev` ve `test` olarak ayrıldı; `genel_ifade` satırlarının sınıfı sonradan değiştiği için (dev 4, test 6) uzlaşılmış sınıflarda ayrım tam eşit değildir. Toplam 84 + 84'tür. Sayfa dili 126 satırda `tr`, 42 satırda `en`'dir.
 
 **`test` yarısı eşik ayarlamak ya da model seçmek için kullanılmaz.** Kalibrasyon ve §8.3 karşılaştırması `dev` üzerinde yapılır; NFR-03 kabulü `test` üzerinde raporlanır.
 
@@ -41,6 +41,17 @@ Her sınıf yarı yarıya `dev` ve `test` olarak ayrılmıştır (84 + 84). Sayf
 4. `alt_eval.py` kappa'yı yalnızca bu 60 satır üzerinden hesaplar. Dosya yoksa kappa "bekliyor" yazılır.
 
 Uyuşmazlık olan satırlar danışmanla görüşülüp `label` sütununda uzlaşılan değer yazılır; `label_a` ve `labels_b.csv` değiştirilmez.
+
+## Kör etiketleme sonucu ve uzlaşma (2026-12-10)
+
+- **Cohen kappa = 0,70** (60 satır, 48 uyuşma; `eksik` satırları yok). Bu, **tek bir insan ile yapım etiketi** arasındaki vekil ölçümdür.
+- İkinci etiketleyici proje sahibidir; setin nasıl kurulduğunu gösteren çalışmayı görmüş olabilir, yani tam kör sayılmaz.
+- Kappa uzlaşmadan **önceki** etiketlerle hesaplanır ve uzlaşmayla yükseltilmez.
+- Kararlar (proje sahibi):
+  - Dosya adı ve boş ifadeler **uyumsuz** (10 satırın hepsi; kural kodu da buna göre değişti). Sayfada o sırada "yetersiz" yazıyordu; 5 uyuşmazlık bundandır.
+  - Kapsayıcı ve belirsiz ifadeler ("Bir an", "Günlük hayat") **yetersiz** kalır.
+  - Yakın konulu 4 satır ve 1 ayrıntılı İngilizce açıklama için yapım etiketi kalır.
+- Danışman onayı henüz alınmadı.
 
 **Sıra:** önce ikinci etiketleme ve uzlaşma, sonra eşik kalibrasyonu. Tersi yapılırsa eşikler sonradan değişebilecek etiketlere ayarlanmış olur.
 
@@ -70,8 +81,8 @@ Sınıflar `uygun`, `yetersiz`, `uyumsuz` ve `eksik` değerlerinden biridir (ALT
 SRS sınıfları tanımlamıyor. `fixtures/` beklentileri ve etiketleme için şu tanımlar kullanılır:
 
 - **uygun:** Alt metin görselin içeriğini ya da sayfadaki işlevini aktarıyor. Bağlantılı logoda "X ana sayfa" uygundur.
-- **yetersiz:** Alt metin görselle ilgili ama içeriği ya da işlevi aktarmayacak kadar genel ("Hayvanlar", "Bina"). Dosya adı ve genel ifadeler ("resim", "image1.png") de bu sınıftadır.
-- **uyumsuz:** Alt metin görselle anlamca ilgisiz (köpek fotoğrafına "kırmızı spor araba") ya da ana özneyi yanlış söylüyor. Konu yakın olsa da (kedi yerine köpek) uyumsuzdur.
+- **yetersiz:** Alt metin görselle ilgili ama içeriği ya da işlevi aktarmayacak kadar genel ("Hayvanlar", "Bina").
+- **uyumsuz:** Alt metin görselle anlamca ilgisiz (köpek fotoğrafına "kırmızı spor araba") ya da ana özneyi yanlış söylüyor. Konu yakın olsa da (kedi yerine köpek) uyumsuzdur. Dosya adı ve boş ifadeler ("resim", "image1.png") görsel hakkında hiçbir şey söylemediği için bu sınıftadır.
 - **eksik:** Bilgi verici görselin alt metni ve erişilebilir adı yok.
 
 Dekoratif görseller (`alt=""`) Set A'ya konmaz (ALT-02).

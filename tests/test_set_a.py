@@ -49,8 +49,15 @@ def test_set_a_labels_match_alt(rows):
         assert r["page_lang"] in ("tr", "en"), r["image"]
 
 
+def test_set_a_reconciliation_only_touches_generic_rows(rows):
+    # label_a yapım etiketidir; uzlaşmada yalnızca dosya adı / boş ifade satırları değişti.
+    for r in rows:
+        expected = "uyumsuz" if r["variant"] == "genel_ifade" else r["label_a"]
+        assert r["label"] == expected, r["image"]
+
+
 def test_set_a_split_is_stratified(rows):
-    counts = Counter((r["label"], r["split"]) for r in rows)
+    counts = Counter((r["label_a"], r["split"]) for r in rows)  # ayrım yapımda kuruldu
     assert {split for _, split in counts} == {"dev", "test"}
     for label in alt_eval.LABELS:
         assert counts[label, "dev"] == counts[label, "test"] > 0, label
@@ -70,7 +77,7 @@ def test_blind_page_matches_set_and_hides_labels(rows):
     shown = [part.split('"')[0] for part in page.split('data-image="')[1:]]
     by_image = {r["image"]: r for r in rows}
     assert len(shown) == len(set(shown)) == 60
-    assert Counter(by_image[i]["label"] for i in shown) == {
+    assert Counter(by_image[i]["label_a"] for i in shown) == {
         "uygun": 20,
         "yetersiz": 20,
         "uyumsuz": 20,

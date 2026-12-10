@@ -12,10 +12,10 @@ images/0010.jpg,Rafları kitaplarla dolu bir kütüphane,tr,Tesisimiz,uyumsuz,,u
 images/0011.jpg,Dumanı tüten bir kâse mercimek çorbası,tr,Seramik atölyesi,uyumsuz,,uyumsuz,test,yakin
 images/0012.jpg,Bulutların arkasından süzülen güneşin altında kum tepeleri ve uzakta iki kişi,tr,Çöl turu,uygun,,uygun,test,ayrintili
 images/0013.jpg,"Masa lambası, dizüstü bilgisayar ve üst üste kitaplar bulunan çalışma masası",tr,Ofis hizmetleri,uygun,,uygun,dev,ayrintili
-images/0014.jpg,photo,en,Our countryside,yetersiz,,yetersiz,dev,genel_ifade
+images/0014.jpg,photo,en,Our countryside,yetersiz,,uyumsuz,dev,genel_ifade
 images/0015.jpg,Duvara asılı eski bir saat,tr,Botanik bahçesi,uyumsuz,,uyumsuz,dev,uzak
 images/0016.jpg,Doğa,tr,Bahçemizden,yetersiz,,yetersiz,dev,kapsayici
-images/0017.jpg,fotoğraf,tr,Havalimanı,yetersiz,,yetersiz,dev,genel_ifade
+images/0017.jpg,fotoğraf,tr,Havalimanı,yetersiz,,uyumsuz,dev,genel_ifade
 images/0018.jpg,Looking up a spiral staircase towards an octagonal glass skylight,en,Museum architecture,uygun,,uygun,dev,ayrintili
 images/0019.jpg,Tabağında kaşık ve küçük kurabiyeyle bir fincan köpüklü sütlü kahve,tr,Kafe menüsü,uygun,,uygun,test,ayrintili
 images/0020.jpg,Köşemiz,tr,Mektup etkinliği,yetersiz,,yetersiz,test,kapsayici
@@ -29,12 +29,12 @@ images/0027.jpg,Kasaba meydanında saat kulesi ve çevresindeki taş binalar,tr,
 images/0028.jpg,,tr,,eksik,,eksik,dev,alt_yok
 images/0029.jpg,Exhibit,en,Transport museum,yetersiz,,yetersiz,dev,kapsayici
 images/0030.jpg,Yapı,tr,Tarihi eserler,yetersiz,,yetersiz,test,kapsayici
-images/0031.jpg,görsel,tr,Liman kenti,yetersiz,,yetersiz,test,genel_ifade
+images/0031.jpg,görsel,tr,Liman kenti,yetersiz,,uyumsuz,test,genel_ifade
 images/0032.jpg,Toplantı salonunda konuşma yapan bir yönetici,tr,Bahar şenliği,uyumsuz,,uyumsuz,dev,uzak
 images/0033.jpg,Koşu bandında egzersiz yapan bir sporcu,tr,Baskı koleksiyonu,uyumsuz,,uyumsuz,test,uzak
 images/0034.jpg,Altın işlemeli antika bir masa saati,tr,Bilim aletleri,uyumsuz,,uyumsuz,dev,yakin
 images/0035.jpg,Limanda yük boşaltan dev vinçler,tr,Yenilenebilir enerji,uyumsuz,,uyumsuz,test,yakin
-images/0036.jpg,image1.png,tr,Sanat tarihi,yetersiz,,yetersiz,test,genel_ifade
+images/0036.jpg,image1.png,tr,Sanat tarihi,yetersiz,,uyumsuz,test,genel_ifade
 images/0037.jpg,Sokak,tr,Posta hizmetleri,yetersiz,,yetersiz,dev,kapsayici
 images/0038.jpg,Dalgaların vurduğu kumlu bir sahil,tr,Yürüyüş rotaları,uyumsuz,,uyumsuz,test,yakin
 images/0039.jpg,Passengers boarding a bus at a terminal,en,Flower park,uyumsuz,,uyumsuz,dev,uzak
@@ -78,7 +78,7 @@ images/0076.jpg,Sonbahar yapraklarıyla kaplı parkta yol kenarında boş bir ba
 images/0077.jpg,Araç,tr,Demiryolu mirası,yetersiz,,yetersiz,dev,kapsayici
 images/0078.jpg,Metal bicycle-shaped racks standing among fallen leaves in a wooded clearing,en,Park facilities,uygun,,uygun,dev,ayrintili
 images/0079.jpg,Teknoloji,tr,Ofis hizmetleri,yetersiz,,yetersiz,test,kapsayici
-images/0080.jpg,aerial_final_v2.jpg,en,Regional planning,yetersiz,,yetersiz,dev,genel_ifade
+images/0080.jpg,aerial_final_v2.jpg,en,Regional planning,yetersiz,,uyumsuz,dev,genel_ifade
 images/0081.jpg,Tarlada sıralanmış cam seralar,tr,Yenilenebilir enerji,uyumsuz,,uyumsuz,dev,yakin
 images/0082.jpg,"Uzun beyaz tabakta üzeri erimiş peynirli, sebzeli ekmek dilimleri",tr,Başlangıçlar,uygun,,uygun,test,ayrintili
 images/0083.jpg,,tr,,eksik,,eksik,test,alt_yok
@@ -86,13 +86,13 @@ images/0084.jpg,"Marinanın üzerinde yükselen, üzerinde Eriksberg yazan turun
 images/0085.jpg,,tr,,eksik,,eksik,test,alt_yok
 images/0086.jpg,Müzede sergilenen yeşil bir askeri tank,tr,İtfaiye müzesi,uyumsuz,,uyumsuz,dev,yakin
 images/0087.jpg,A snowy mountain peak above the clouds,en,Dining,uyumsuz,,uyumsuz,dev,uzak
-images/0088.jpg,resim,tr,Doğa rehberi,yetersiz,,yetersiz,test,genel_ifade
+images/0088.jpg,resim,tr,Doğa rehberi,yetersiz,,uyumsuz,test,genel_ifade
 images/0089.jpg,Duman çıkaran yüksek bir fabrika bacası,tr,Anıtlar,uyumsuz,,uyumsuz,test,yakin
 images/0090.jpg,Gece ışıklandırılmış Gotik kilise kalıntısı,tr,Tarihi yapılar,uygun,,uygun,dev,kisa
 images/0091.jpg,Doğadan bir görünüm,tr,Gezi notları,yetersiz,,yetersiz,dev,kapsayici
 images/0092.jpg,Kenarı yeşil ve altın yaprak motifli beyaz porselen tabak,tr,Sofra takımları,uygun,,uygun,test,ayrintili
 images/0093.jpg,Drink,en,Summer menu,yetersiz,,yetersiz,dev,kapsayici
-images/0094.jpg,IMG_4821.jpg,tr,Yayla hayvancılığı,yetersiz,,yetersiz,dev,genel_ifade
+images/0094.jpg,IMG_4821.jpg,tr,Yayla hayvancılığı,yetersiz,,uyumsuz,dev,genel_ifade
 images/0095.jpg,Ulaşım,tr,Çevreci şehir,yetersiz,,yetersiz,test,kapsayici
 images/0096.jpg,,tr,,eksik,,eksik,dev,alt_yok
 images/0097.jpg,Etkinlik,tr,Gençlik ve spor,yetersiz,,yetersiz,test,kapsayici
@@ -101,10 +101,10 @@ images/0099.jpg,Deniz kıyısında beyaz bir deniz feneri,tr,Tarihi yapılar,uyu
 images/0100.jpg,,en,,eksik,,eksik,test,alt_yok
 images/0101.jpg,Armalı kabartmalarla süslü taş çeşme kaidesine sıçrayan sular,tr,Meydan çeşmeleri,uygun,,uygun,test,ayrintili
 images/0102.jpg,,tr,,eksik,,eksik,dev,alt_yok
-images/0103.jpg,picture,en,Community garden,yetersiz,,yetersiz,test,genel_ifade
+images/0103.jpg,picture,en,Community garden,yetersiz,,uyumsuz,test,genel_ifade
 images/0104.jpg,Sahilde güneşlenen insanlar,tr,Posta hizmetleri,uyumsuz,,uyumsuz,test,uzak
 images/0105.jpg,A man typing a letter on an old typewriter,en,Recital evenings,uyumsuz,,uyumsuz,dev,yakin
-images/0106.jpg,DSC_0097.JPG,en,Hardware archive,yetersiz,,yetersiz,test,genel_ifade
+images/0106.jpg,DSC_0097.JPG,en,Hardware archive,yetersiz,,uyumsuz,test,genel_ifade
 images/0107.jpg,,en,,eksik,,eksik,dev,alt_yok
 images/0108.jpg,Watercolour of a woman in a red dress holding an umbrella,en,Collection highlights,uygun,,uygun,test,ayrintili
 images/0109.jpg,,en,,eksik,,eksik,test,alt_yok
@@ -143,7 +143,7 @@ images/0141.jpg,A brown puppy lying on a garden lawn,en,Our pets,uyumsuz,,uyumsu
 images/0142.jpg,A potter shaping a clay bowl on a spinning wheel,en,Live music,uyumsuz,,uyumsuz,dev,yakin
 images/0143.jpg,Fırından yeni çıkmış ekmekler,tr,Seyir terası,uyumsuz,,uyumsuz,test,uzak
 images/0144.jpg,,en,,eksik,,eksik,dev,alt_yok
-images/0145.jpg,foto_son2.jpg,tr,Yazarlık atölyesi,yetersiz,,yetersiz,test,genel_ifade
+images/0145.jpg,foto_son2.jpg,tr,Yazarlık atölyesi,yetersiz,,uyumsuz,test,genel_ifade
 images/0146.jpg,Oyun,tr,Kulüpler,yetersiz,,yetersiz,test,kapsayici
 images/0147.jpg,A bowl of vegetable soup on a wooden table,en,City transport,uyumsuz,,uyumsuz,test,uzak
 images/0148.jpg,Çiçek,tr,Bahçemizden,yetersiz,,yetersiz,dev,kapsayici

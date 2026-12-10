@@ -382,6 +382,8 @@ def test_analyze_records_every_image_and_rule_findings(tmp_path: object) -> None
     assert (missing.severity, missing.confidence, missing.needs_review) == ("critical", 1.0, False)
     assert missing.evidence.method == "rule" and missing.wcag == ["1.1.1"]
     assert by_rule[("ALT-07", "generic_text", "#generic")].evidence.detail == "camera"
+    generic = next(r for r in result.report.images if r.selector == "#generic")
+    assert generic.label == "uyumsuz"  # ALT-06; kullanıcı kararı 2026-12-10
     vague = by_rule[("ALT-11", "vague_name", "#v")]
     assert vague.needs_review and vague.wcag == ["2.4.4"]
     ok = next(r for r in result.report.images if r.selector == "#ok")

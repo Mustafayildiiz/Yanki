@@ -90,3 +90,11 @@ Dekoratif görseller (`alt=""`) Set A'ya konmaz (ALT-02).
 ## Lisans
 
 Görseller Wikimedia Commons'tandır (CC0 ya da kamu malı). Kaynak, yazar, lisans ve içerik karması [SOURCES.md](SOURCES.md) içindedir.
+
+## Karşılaştırmayı yeniden üretmek
+
+`CLAUDE.md` içindeki §8.3 tablosu (BLIP-2 hariç) `17edda2` commit'indeki kod ve etiketlerle, yapılandırmadaki varsayılan tohumla şu komuttan çıkar. Sonuç dosyası `reports/` altındadır ve depoya girmez.
+
+```bash
+docker compose run --rm yanki python experiments/alt_eval.py --skip-bc --grid --skip-captioner blip2-opt-2.7b --download --verbose --json reports/set_a_grid.json
+```

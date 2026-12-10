@@ -20,11 +20,52 @@ Hedef kitle profesyonellerdir. Bu yüzden her bulgu kanıt, güven skoru ve WCAG
 
 ## Mevcut durum
 
-- **Faz 1 (klavye modülü) tamamlandı; sıradaki Faz 2 (alt metin).** `yanki scan <hedef>` Playwright + axe-core ile tarar, ardından klavye testini (`yanki/core/keyboard/`) çalıştırır ve JSON rapor üretir.
-- Faz 0 test sayfaları `tests/pages/` altındadır. Set B `fixtures/known_issues/` (8 sayfa), Set C `fixtures/clean/` (4 sayfa) altındadır; her sayfanın yanında `*.expected.json` vardır. Eşleme anahtarı `(rule, evidence.check, selector)`. Ölçüm: `python experiments/keyboard_eval.py` (Faz 1 sonu: Set B duyarlılık 21/21 = 20 kesin + 1 "elle incele" (`skip_link_missing`); Set C kesin yanlış alarm 0, elle incele 0).
+- **Faz 2 (alt metin) kodu tamam; NFR-03 Set A `test` yarısında tutuyor (makro F1 0,863, 2026-12-10), sınırlarıyla** (aşağıda). PR henüz açılmadı. Sonrasında Faz 3 (puanlama ve rapor). `yanki scan <hedef>` Playwright + axe-core ile tarar, görsel baytlarını toplar, klavye testini (`yanki/core/keyboard/`) çalıştırır, tarayıcı kapandıktan sonra alt metin analizini (`yanki/core/alttext/`) yapar ve JSON rapor üretir.
+- Faz 0 test sayfaları `tests/pages/` altındadır. Set B `fixtures/known_issues/` (8 klavye + 7 alt metin sayfası), Set C `fixtures/clean/` (4 klavye + 2 alt metin sayfası) altındadır; her sayfanın yanında `*.expected.json` vardır. Üst düzey `expected` klavye içindir; alt metin beklentileri `alt_text` bölümündedir. Model gerektirenler `requires_models: true` ile işaretlidir; ek olarak `failed`, `decorative` ve `skipped` listeleri bulunur. Eşleme anahtarı `(rule, evidence.check, selector)`. Ölçüm: `python experiments/keyboard_eval.py` (Faz 1 sonu: Set B duyarlılık 21/21 = 20 kesin + 1 "elle incele" (`skip_link_missing`); Set C kesin yanlış alarm 0, elle incele 0).
+- **Alt metin modülü (Faz 2):**
+  - **Kullanıcı kararları:** PyTorch CPU + transformers. ML paketleri `ml` ekstrasındadır ve yalnızca Linux'a özel `requirements-ml.lock` ile kilitlenir. Docker imajı bunu kurar; native CI işleri torch kurmaz.
+  - **Testler:** Sahte arka uç (`backend = "fake"`) gerçek arka uçla aynı sözleşmeyi uygular ama doğruluk ölçmez. Gerçek modelli testler `pytest -m models` ile çalışır (varsayılan koşuda seçilmez) ve gece çalışan `.github/workflows/models.yml` işinde koşar. `tests/conftest.py`, `models` işareti olmayan testlerde `YANKI_MODELS_DIR`'i boş bir dizine yönlendirir; böylece yereldeki ağırlıklar varsayılan testleri etkilemez.
+  - **Ağırlıklar:** `yanki models download` ile sabit revizyonla indirilir. Tarama sırasında indirme yapılmaz; ağırlık yoksa kural tabanlı adımlar çalışır, model görselleri `failed/models_unavailable` olur.
+  - **Görsel baytları:** Yeni ağ isteği yapılmaz. Baytlar sayfanın kendi yanıtlarından (`ImageCapture`, gezinmeden önce bağlanır, klavye testinden önce ayrılır) ya da `data:` URI'den alınır; SVG ve koklanamayan biçimler için öğe ekran görüntüsü kullanılır. Yüklenemeyen `<img>` (`naturalWidth == 0`) için ekran görüntüsü alınmaz.
+  - **Kanıt:** Kural bulgularında öğe ekran görüntüsü, model bulgularında Pillow ile PNG'ye yeniden kodlanmış küçük resim kullanılır.
+  - **Ölçüm (Faz 2 sonu, `python experiments/alt_eval.py`, kalibre edilmemiş eşikler):**
+    - Set B alt metin duyarlılığı 20/24; model gerektirenlerde 5/9 (yetersiz 1/4, uyumsuz 4/5).
+    - Set C'de 1 kesin yanlış alarm: `#c-bridge`, çeviri hatası ("asma köprü" → "drawbridge").
+    - NFR-01: CPU'da görsel başına 1,58 sn (model yükleme hariç).
+    - **2026-12-10, CLIP kuralı ve E5-base ile:** Set B 23/24 (model gerektirenler 8/9), Set C kesin yanlış alarm 1 (`#c-bridge`, değişmedi), elle incele 5, NFR-01 1,86 sn. `pytest -m models` 2 sapma yüzünden kırmızı: `#x-horses` "uyumsuz" yerine "yetersiz" (elle incele) ve `#c-bridge`. `#x-horses` yeni kuralın getirdiği bir **gerilemedir** (eski yapıda yakalanıyordu); eski yapıda aynı biçimde kaçan `#x-car` ise artık yakalanıyor (eski yapı aynı gün yeniden koşuldu: 20/24). Set A dev'de güven eşiğinden "elle incele" 34 model bulgusunun 17'sinden 38'inin 14'üne indi (kesin bulgu 17 → 24). Çok dilli yolun CLIP eşiği ayrıca seçilmedi. Yukarıdaki üç satır eski yapıya aittir.
+    - Eşikler bu fixture'lara göre **ayarlanmadı**; kalibrasyon Set A ile yapılacak. `pytest -m models` bu 3 sapma yüzünden kırmızıdır; bu bilerek gizlenmedi.
+    - Çok dilli yol (`approach = "multilingual"`, ALT-04) da uçtan uca çalıştırıldı. `alt_mismatch`'te 5/5 uyumsuz ya da yetersiz bulgusu verdi, bunların 2'si "elle incele"; `alt_ok`'ta kesin yanlış alarm 0. Yaklaşım seçimi Set A'da §8.3 protokolüyle yapılacak. `yanki models download --all` iki yolun modellerini de indirir.
+  - **Bilinen sınırlar (Faz 2):** Tek kelimelik genel alt metinler ("Hayvanlar", "Bina") E5'te yüksek benzerlik alır ve "uygun" çıkar. Çeviri hataları bulgu üretebilir. CSS arka plan görselleri analiz edilmez. ALT-12 dil tespiti yalnızca TR/EN durak sözcüğü sezgiselidir. Önbellek `.yanki/cache` (ya da `YANKI_CACHE_DIR`) altındadır.
   - **Ölçümün sınırı:** Set B/C fixture'ları dedektörlerden *sonra* yazıldı; 21/21 bir üst sınırdır. Gerçek sitelerde (Set D) daha düşük çıkması beklenir. Faz 1 sonunda bulunan yanlış alarm kaynakları (tarih/saat alanı ve medya kontrolünde sahte tuzak, slider'da Enter/Boşluk sondası, modal olmayan dialogda modal kuralı, hover'ın tıklama etkisi sayılması) düzeltildi ve `widgets_ok.html`'e eklendi.
 - **Faz 2 ve sonrası için ders:** fixture'lar ve `*.expected.json` dedektörden *önce* yazılır. Temiz set (Set C, Set A'nın "uygun" sınıfı) yanlış alarm üretmesi en olası örnekleri bilerek içerir; aksi hâlde "0 yanlış alarm" bir şey kanıtlamaz.
-- **Faz 2'ye başlamadan sorulacaklar:** Set A (150–200 etiketli görsel, iki bağımsız etiketleyici, Cohen kappa) hazır mı, nerede? `opus-mt-tc-big-tr-en` lisansı aday olarak denenmeden önce kontrol edilmeli (açık soru 3).
+- **Set A (2026-12-10):** `fixtures/alt_text_labeled/` içinde 168 satır (uygun 48, yetersiz 38, uyumsuz 58, eksik 24; dev 84, test 84). **Etiketler yapıma göredir, Claude yazdı (kullanıcı kararı);** iki bağımsız etiketleyici yoktur. Proje sahibi 60 satırı kör sayfayla işaretledi: **kappa 0,70** (vekil ölçüm; tek insan ile yapım etiketi, uzlaşma öncesi). Kullanıcı kararı: dosya adı ve boş ifadeli alt metin **uyumsuz** (kural kodu dahil), belirsiz kapsayıcı ifade **yetersiz**. Ayrıntı ve sınırlar o klasörün README'sinde.
+  - **§8.3 karşılaştırması (dev 84 satır, aynı eşikler, BLIP-base; BLIP-2 aşağıda).** Hiçbir aday **NFR-03'ü (≥ 0,80) tutmuyor**; farklar gürültü içinde (makro F1 %95 aralığı yaklaşık ±0,08). Model değiştirilmedi, seçim yapılmadı.
+
+    | Yaklaşım / çeviri / E5 | makro F1 | AUC birleşik | sorunlu yakalanan | yanlış alarm | sn/görsel |
+    | --- | --- | --- | --- | --- | --- |
+    | translate / opus-mt / small (varsayılan) | 0,727 | 0,967 | 37/48 | 1/24 | 1,84 |
+    | translate / tc-big / small | 0,727 | 0,962 | 35/48 | 1/24 | 1,44 |
+    | multilingual / small | 0,738 | 0,963 | 44/48 | 3/24 | 1,21 |
+    | translate / opus-mt / base | 0,705 | 0,975 | 41/48 | 1/24 | 1,62 |
+    | translate / tc-big / base | 0,716 | 0,974 | 39/48 | 1/24 | 1,98 |
+    | multilingual / base | 0,670 | 0,930 | 44/48 | 7/24 | 1,19 |
+
+  - **Eşik ayarı tek başına yetmez (tanı; hiçbir ayar değiştirilmedi).** `ok`/`mismatch` eşikleri dev'de ayarlansa en iyi iyimser değer 0,798, çapraz doğrulamada en iyi 0,755. Aralıklar (`e5_range`, `clip_range`) ve ağırlıklar denenmedi. Skor "uygun"u sorunludan iyi ayırıyor (AUC ≈ 0,96); açık **yetersiz ile uyumsuz** ayrımında: yakın konulu 16 satırın her adayda yalnızca 2-3'ü "uyumsuz" çıkıyor.
+  - **BLIP-2 tanı koşusu (Colab T4, 2026-12-10, 12 aday, dev; `reports/set_a_grid_colab.json`).** BLIP-base tahminleri CUDA'da yerel CPU ile satır satır aynı. BLIP-2 en iyi **0,770** (translate / opus-mt / small); NFR-03 yine tutmuyor. Aynı yapılandırmada BLIP-base'e fark -0,011 ile +0,043 arasında; eşli bootstrap %95 aralıklarının hepsi sıfırı içeriyor. Yakın konulu 16 satırın yalnızca 0-2'si "uyumsuz" (BLIP-base: 2-3): **darboğaz görsel açıklaması gibi görünmüyor.** `ok`/`mismatch` dev'de ayarlansa iyimser en iyi 0,798, 5 katlı çapraz doğrulamada (10 tohum ortalaması) en iyi 0,772; aynı yöntemle BLIP-base en iyi 0,740 (yukarıdaki 0,755 önceki, farklı bir analizdendir). Bootstrap ve bu çapraz doğrulama depoda olmayan tek seferlik bir betikle hesaplandı. Model seçimi değildir: OPT-2.7b lisansı yalnızca ticari olmayan araştırmaya izin verir (`docs/THIRD_PARTY_LICENSES.md`) ve CPU süresi (NFR-01) ölçülmedi. Koşu kullanıcı kararıyla Colab'da yapıldı (defter `experiments/colab_blip2.ipynb`). BLIP-2 yalnızca cuda'da fp16 yüklenir; ölçümde analiz edilemeyen satır yanlış tahmin sayılır.
+  - **İki sinyalli karar kuralı: umut veren hipotez, sonuç değil (dev, 2026-12-10; ölçüldüğü anda kod değiştirilmemişti, sonra aşağıdaki ön kayıtla uygulandı).** Yetersiz/uyumsuz sınırında E5 rastgele ya da ters işliyor: P(yetersiz skoru > uyumsuz skoru) 0,29-0,54; ham CLIP'te 0,66-0,72 (TR satırlarında 0,61-0,67). Sınanan kural: birleşik skor ≥ `ok` ise uygun; değilse ham CLIP < c ise uyumsuz, değilse yetersiz. BLIP-base, 4 katlı çapraz doğrulama (3 tohum); parantez içi "uygun" satırlardaki yanlış alarm:
+
+    | Yaklaşım / çeviri / E5 | şimdi | `ok` = 0,55 sabit | `ok` yeniden seçilir |
+    | --- | --- | --- | --- |
+    | translate / opus-mt / small (varsayılan) | 0,727 | 0,778 (1/24) | 0,809 (2,7/24) |
+    | translate / tc-big / small | 0,727 | 0,784 (1/24) | 0,836 (2/24) |
+    | multilingual / small | 0,738 | 0,801 (3/24) | 0,796 (2,7/24) |
+    | translate / opus-mt / base | 0,705 | 0,814 (1/24) | 0,812 (2/24) |
+    | translate / tc-big / base | 0,716 | 0,819 (1/24) | 0,839 (2,3/24) |
+    | multilingual / base | 0,670 | 0,759 (7/24) | 0,742 (5,3/24) |
+
+    Sınırlar: kuralın biçimi aynı 84 satıra bakıldıktan sonra seçildi (çapraz doğrulama yalnızca eşik seçimini korur); %95 aralık yaklaşık ±0,08; `eksik` hariç değerler yaklaşık 0,05-0,09 daha düşük; yakın konulu 16 satırın yalnızca 5-7'si yakalanıyor; analiz depoda olmayan tek seferlik betikle yapıldı. Uygulanırsa güven skoru, `needs_review` ve kanıt da CLIP kararını açıklamalı (çalışma kuralı 9); ALT-04 CLIP'i "ek sinyal" saydığı için bir sınıf sınırını tek başına belirlemesi danışmana bildirilmeli.
+  - **`test` ön kaydı (2026-12-10, koşudan önce yazıldı).** Kural kullanıcı onayıyla uygulandı (commit `1ed3f53`). Dondurulan yapı: `translate` / opus-mt-tr-en / multilingual-e5-base / BLIP-base, `ok_threshold` 0,55, `mismatch_rule` clip, `clip_mismatch_cosine` 0,1778 (`alt_eval.py --skip-bc --calibrate` yeniden üretir). Dev: gerçek hat 0,830 (örneklem içi, iyimser), tahminler analizle 84/84 aynı; çapraz doğrulama tahmini 0,814 (yaklaşık 0,73-0,88). Daha ince bir eşik araması 0,195'te 0,840 buluyor; onaylanan prosedür değiştirilmedi. **Geçme ölçütü:** `test` yarısında dört sınıflı makro F1 ≥ 0,80. Koşu bir kez yapılır; sonuç görüldükten sonra eşik, model ve kural değiştirilmez; tutmazsa sapma raporlanır (SRS §8.4).
+  - **`test` sonucu (bir kez koşuldu, `de3d0bf`, CPU; `reports/set_a_test.json`): makro F1 0,863 (%95 0,79-0,93), ölçüt tuttu.** `eksik` hariç 0,818 (0,72-0,90). Sorunlu alt metin 43/48 yakalandı; "uygun" satırlarda 2/24 yanlış alarm; TR 0,861, EN 0,866; NFR-01 2,74 sn/görsel. **Sınırlar:** yakın konulu yanlış öznenin 13 satırından 4'ü "uyumsuz", 5'i "yetersiz", 4'ü "uygun" çıktı; alt metinleri ve etiketleri Claude yazdı (§8.1 sapması), `test` yarısı aynı elden çıktığı için gerçek sitelerdeki başarıyı göstermez; kural biçimi `dev`'e bakılarak seçildi. `test` artık kullanıldı: yeni bir eşik ya da kural bu yarıda tarafsız ölçülemez.
 - **Klavye modülü** taramada en son çalışır (sayfayı değiştirir). Sayfa yalnızca durum kirlendiyse `scan._navigate` ile, yani aynı proxy denetiminden geçerek yeniden yüklenir. Hatalar taramayı durdurmaz; uyarı + kısmi `keyboard` raporu olur (NFR-16).
   - **Etkinleştirme politikası temkinlidir (kullanıcı kararı):** form içindeki kontroller, submit/reset düğmeleri ve gerçek `href` bağlantılar asla etkinleştirilmez; sonda sınırı `max_probes`.
   - **Kanıt (KLV-10):** her klavye bulgusunda `evidence.steps` ve `evidence.screenshot` vardır. PNG'ler `ScanReport.artifacts` içinde tutulur (JSON'a girmez), içerik karmasıyla adlandırılır (`evidence/<sha16>.png`); CLI `-o` raporunun yanına yazar, stdout'ta uyarı verir.
@@ -33,8 +74,8 @@ Hedef kitle profesyonellerdir. Bu yüzden her bulgu kanıt, güven skoru ve WCAG
 - **Bilinen sınırlar (Faz 1):** başka kökenli iframe'in içi gezilemez (odak orada tek adım sayılır); klavye JS'i de sayfanın ana dünyasında çalışır; "etki" DOM değişimi, gezinme ya da yeni dialog ile ölçülür (canvas gibi DOM'suz etkiler kaçabilir; kendiliğinden değişen sayfalarda mutasyon sinyali kapatılır); KLV-06 adayları `onclick`, kendinden başlayan `cursor:pointer` ya da etkileşimli rol ile seçilir, CDP dinleyici sorgusu kullanılmaz; temkinli politika form içindeki modal tetikleyicilerini test etmez.
 - **Ağ koruması (NFR-08):** Chromium'un tüm trafiği `yanki/core/netguard.py` içindeki süreç içi proxy'den geçer. Proxy her bağlantıda adı kendisi çözer ve doğruladığı IP'ye bağlanır. `page.route` yönlendirme adımlarını yakalamadığı için politika için kullanılmaz.
 - **Çekirdek async'tir** (`run_scan`). Klavye modülü aynı `Page` nesnesi üzerinde async çalışmalıdır.
-- **CI** (`.github/workflows/ci.yml`) yalnızca `main`'e push'ta ve pull request'te çalışır; dal push'u tek başına tetiklemez. Faz 0 (PR #1) ve Faz 1 (PR #2) PR'larında docker işi ile Ubuntu, Windows ve macOS işleri geçti (NFR-11; klavye modülünün piksel ve konum denetimleri üç işletim sisteminde aynı sonucu verdi). `gh` kurulu değildir; CI durumu GitHub REST API ile (`curl`) sorgulanır.
-- **Faz iş akışı:** her faz `faz-N-<konu>` dalında yapılır ve dal push edilir. PR'ı, birleştirmeyi ve dal silmeyi kullanıcı GitHub'da kendisi yapar (Claude'un GitHub kimlik bilgisine erişimi yoktur); Claude kullanıcıya `.../pull/new/<dal>` adresini verir. Birleştirmeden sonra yerelde `main`'e geçilip `git pull --prune` yapılır.
+- **CI** (`.github/workflows/ci.yml`) yalnızca `main`'e push'ta ve pull request'te çalışır; dal push'u tek başına tetiklemez. Faz 0 (PR #1) ve Faz 1 (PR #2) PR'larında docker işi ile Ubuntu, Windows ve macOS işleri geçti (NFR-11; klavye modülünün piksel ve konum denetimleri üç işletim sisteminde aynı sonucu verdi). CI durumu `gh` ile izlenir (`gh pr checks`).
+- **Faz iş akışı:** her faz `faz-N-<konu>` dalında yapılır ve dal push edilir. **PR açmayı, CI'ı izlemeyi, birleştirmeyi (merge commit) ve dal silmeyi `gh` ile Claude yapar** (kullanıcı kararı, 2026-12-10); CI geçmeden birleştirilmez. Commit ve PR metinlerine Claude imzası ya da ortak yazar satırı eklenmez. Birleştirmeden sonra yerelde `main`'e geçilip `git pull --prune` yapılır.
 - **Bilinen sınırlar (Faz 0):** iframe ve shadow DOM içindeki öğeler toplanmaz; axe ana dünyada çalışır, sayfa kodu onu bozabilir; WebRTC UDP yalnızca tarayıcı bayrağıyla kısıtlıdır; hız sınırı ve robots.txt uygulanmadı; macOS'ta `127.0.0.2` ulaşılamadığı için SSRF testleri orada gerçek bir sınama yapmaz.
 - **Kural bulgusunda `rule` alanı** axe kural kimliğini taşır (`image-alt`); SRS §6.4 örneği burada gereksinim numarası kullanır. axe `incomplete` sonuçları bulgu değil, yalnızca `rules_summary` sayısıdır.
 - Her fazın sonunda testler geçmelidir. Ardından kısa bir özet ver: ne yapıldı, hangi gereksinimler karşılandı, hangi sorular açık kaldı. Bir faz bitmeden sonrakine geçme.
@@ -78,7 +119,7 @@ experiments/   tests/   docs/
 
 - Görsel açıklama: BLIP-base (varsayılan) veya BLIP-2 (yalnızca GPU/Colab)
 - Uyum yöntemi: (a) önce İngilizceye çevirip standart CLIP veya (b) doğrudan çok dilli CLIP
-- E5 boyutu: small veya base
+- E5 boyutu: small veya base (**base seçildi**, kullanıcı kararı 2026-12-10, Set A dev; CLIP kuralıyla birlikte)
 - Çeviri modeli: `opus-mt-tr-en` (varsayılan) veya `opus-mt-tc-big-tr-en` (lisansı kullanmadan önce kontrol edilmeli)
 
 Seçim, SRS §8.3'teki protokolle Set A üzerinde yapılır.
@@ -155,8 +196,8 @@ Bir hedef tutmazsa gizleme; sapmayı ve olası nedenini raporla.
 Proje **Docker içinde** çalıştırılır ve test edilir. Python, Playwright ve modelleri ana makineye (Windows) kurma. Testleri, taramaları ve betikleri konteynerde çalıştır.
 
 - **Taban imaj:** `mcr.microsoft.com/playwright/python:v1.65.2-noble`. İmajda tarayıcılar (`/ms-playwright`) ve sistem bağımlılıkları hazırdır, ama Python `playwright` paketi **yoktur**; Faz 0'da kilit dosyasıyla `/opt/venv` içine kurulur. Faz 0'da `pyproject.toml` / kilit dosyasındaki `playwright` sürümü imaj etiketiyle **aynı** sabitlenmeli (`1.65.2`). Biri yükseltilirse diğeri de yükseltilir.
-- **Python ortamı:** `/opt/venv` içindedir. `requirements.lock` dosyasından (hash'li) kurulur, ardından paket `pip install --no-deps -e .` ile kurulur.
-- **Kilit aracı: uv** (`uv pip compile --universal --generate-hashes --extra dev`). Kilit dosyası `scripts/lock.sh` ile konteynerde üretilir. Bağımlılık eklerken `pyproject.toml`'u güncelle, kilidi yeniden üret, `docs/THIRD_PARTY_LICENSES.md`'ye lisansı ekle (testle zorunlu), sonra `docker compose build`.
+- **Python ortamı:** `/opt/venv` içindedir. `requirements-ml.lock` dosyasından (hash'li; temel + dev + ml, yalnızca Linux, torch CPU indeksinden) kurulur, ardından paket `pip install --no-deps -e .` ile kurulur. Torch'suz `requirements.lock` native CI işleri (Windows, Linux, macOS) içindir.
+- **Kilit aracı: uv** (`uv pip compile --universal --generate-hashes --extra dev [--extra ml]`). İki kilit `scripts/lock.sh` ile konteynerde üretilir; ml kilidinin platform kısıtı pyproject'in geçici kopyasına eklenir (temel kilidi daraltmasın diye). Bağımlılık eklerken `pyproject.toml`'u güncelle, kilidi yeniden üret, `docs/THIRD_PARTY_LICENSES.md`'ye lisansı ekle (testle zorunlu), sonra `docker compose build`.
 - **axe-core** `yanki/core/vendor/axe.min.js` olarak gömülüdür (4.14.0, MPL-2.0). Yükseltirken npm `dist.integrity` ile doğrula, `yanki/core/rules.py` içindeki `AXE_VERSION`/`AXE_SHA256` ve lisans listesini güncelle.
 - **Kaynak kod:** `/app` dizinine bind mount ile bağlanır. Bağımlılık değişikliğinden sonra `docker compose build` gerekir.
 - **Modeller:** `HF_HOME=/models` (`yanki-models` volume'ü).
@@ -175,7 +216,11 @@ docker compose run --rm yanki pytest --cov             # testler + kapsam raporu
 docker compose run --rm yanki ruff check .             # lint
 docker compose run --rm yanki ruff format .            # biçimlendirme
 docker compose run --rm yanki yanki scan <url|dosya> -o reports/sonuc.json
-docker compose run --rm yanki bash scripts/lock.sh     # kilit dosyasını yeniden üret
+docker compose run --rm yanki yanki models download    # alt metin modellerini indir (/models)
+docker compose run --rm yanki pytest -m models         # gerçek modelli testler
+docker compose run --rm yanki python experiments/alt_eval.py      # alt metin ölçümü
+docker compose run --rm yanki python experiments/keyboard_eval.py # klavye ölçümü
+docker compose run --rm yanki bash scripts/lock.sh     # iki kilit dosyasını yeniden üret
 ```
 
 Windows'ta Git Bash, `/app` gibi konteyner yollarını dönüştürür. Bu yüzden `-v` ve `-w` gibi argümanlarda `MSYS_NO_PATHCONV=1` ayarla ya da PowerShell kullan.
@@ -190,10 +235,16 @@ Windows'ta Git Bash, `/app` gibi konteyner yollarını dönüştürür. Bu yüzd
 
 1. SRS §6.4'teki şema örneğinde `evidence.alt_translated` yok. Oysa ALT-04 özgün ve çevrilmiş metnin birlikte saklanmasını istiyor ve agent talimatındaki şema bu alanı içeriyor. Şimdilik alan şemaya dahil edildi; SRS'in güncellenmesi gerekebilir.
 2. CLI-04'ün (`--device cpu|cuda`) önceliği kaynak SRS'te belirtilmemiş.
-3. `opus-mt-tc-big-tr-en` modelinin lisansı kullanılmadan önce kontrol edilmeli.
+3. ~~`opus-mt-tc-big-tr-en` lisansı~~ Kontrol edildi: CC-BY-4.0, atıf şartıyla aday olabilir (`docs/THIRD_PARTY_LICENSES.md`). Ancak model kartlarının kısıtları danışmanla değerlendirilmeli: OpenAI CLIP kartı "deployed use out of scope" der, BLIP kartı "research purposes only" der.
 4. Proje lisansı henüz belirlenmedi.
 5. axe `incomplete` sonuçları "elle incele" bulguları olarak (`needs_review`) raporlansın mı? Şimdilik yalnızca sayıları yazılıyor.
 6. Hız sınırı ve robots.txt (README'de "planlanıyor") hangi fazda uygulanacak?
 7. SRS'teki `rule` alanı kural bulgularında axe kimliği mi, gereksinim numarası mı olmalı? Şimdilik axe kimliği.
 8. KLV-08 "Escape kapatmıyor" bulgusu APG desenine dayanır; WCAG'de doğrudan karşılığı yoktur. Şimdilik 2.1.1 ile eşlendi.
 9. Klavye ciddiyet ve güven başlangıç değerleri (`KeyboardConfig.severity` / `confidence`; tuzak, odaklanamaz ve etkinleşmez öğe `critical`) danışmanla kalibre edilmeli. KLV-04 sapmasının seçicisi sıçramanın *vardığı* öğedir (pozitif tabindex'te suçlu olan önceki öğe `evidence.previous`'tadır).
+10. Alt metin sınıfları SRS'te tanımlı değil. Tanımlar `fixtures/alt_text_labeled/README.md` içindedir; dosya adı ve boş ifade "uyumsuz" (kullanıcı kararı, 2026-12-10), yakın konuda yanlış özne "uyumsuz" (Claude'un eklediği varsayım). Danışmanla doğrulanmalı.
+11. ALT-01 "eksik" bulgusu ile axe `image-alt` / `input-image-alt` aynı görseli işaretler. Faz 3 puanlamasında çift sayım kararı gerekir.
+12. Alt metin ciddiyetleri (`AltTextConfig.severity`: eksik `critical`, genel ifade ve uyumsuz `important`, yetersiz `moderate`, ALT-11 ve ALT-12 `low`) ile `ok` eşiği, ağırlıklar ve aralıklar kalibre edilmemiş başlangıç değerleridir. CLIP eşiği (0,1778) ve E5 boyutu Set A `dev`'de seçildi.
+13. Tek kelimelik genel alt metinleri "yetersiz" saymak için model dışı bir sinyal (ör. sözcük sayısı ile açıklamanın ayrıntısı) Set A'da denenebilir. Fixture'lara göre ayarlamamak için şimdilik eklenmedi.
+14. **SRS §8.1 sapması (danışmana bildirilmeli):** Set A iki bağımsız etiketleyiciyle değil, yapıma göre etiketlendi (metinleri Claude yazdı); kappa (0,70) yalnızca 60 satırlık alt kümede, proje sahibi ile yapım etiketi arasındadır. Bu, NFR-03 sonucunun geçerliliğini sınırlar. Kabul edilebilir mi, yoksa iki insan etiketleyici mi gerekiyor?
+15. **ALT-04 yorumu (danışmana bildirilmeli):** SRS, E5'i ana ve CLIP'i ek sinyal sayar. Uygulanan kuralda `uygun` kararı yine birleşik skorla verilir, ama yetersiz/uyumsuz sınırını CLIP tek başına belirler (kullanıcı kararı, 2026-12-10; `mismatch_rule = "score"` eski davranışı verir). Ayrıca BLIP-2 denemesi açığı kapatmadı; SRS risk tablosu öneri metninin sonuca göre güncellenmesini ister.

@@ -11,7 +11,7 @@ Yankı bir web sayfasını kendisi açar ve üç alanda denetler: WCAG 2.2 kural
 > - **Klavye testi:** gerçek tuş basımlarıyla Tab gezisi, odak göstergesi, odak sırası, klavye tuzağı, tıklanabilir ama odaklanamaz öğeler, Enter/Boşluk, modal ve atla bağlantısı.
 > - **Alt metin analizi:** eksik ve genel ifadeli alt metinler, görsel–metin uyumu (BLIP, çeviri, E5, CLIP), belirsiz bağlantı adları, alt metin dili.
 >
-> Sonuç JSON rapor olarak yazılır; kanıt görüntüleri raporun yanındaki `evidence/` klasörüne konur. Alt metin eşikleri henüz **kalibre edilmemiş** başlangıç değerleridir; etiketli Set A bekleniyor. Puanlama, HTML/PDF rapor ve API **planlanan** tasarımdır. Gereksinimlerin tamamı [docs/SRS.md](docs/SRS.md) dosyasındadır.
+> Sonuç JSON rapor olarak yazılır; kanıt görüntüleri raporun yanındaki `evidence/` klasörüne konur. Alt metin eşikleri henüz **kalibre edilmemiş** başlangıç değerleridir; ilk Set A ölçümünde (geliştirme yarısı) makro F1 0,72'dir ve 0,80 hedefi **henüz tutmuyor**. Puanlama, HTML/PDF rapor ve API **planlanan** tasarımdır. Gereksinimlerin tamamı [docs/SRS.md](docs/SRS.md) dosyasındadır.
 
 ---
 
@@ -249,7 +249,7 @@ docker compose run --rm yanki yanki models download
 # Klavye testinin Set B / Set C ölçümü (NFR-04, NFR-05)
 docker compose run --rm yanki python experiments/keyboard_eval.py
 
-# Alt metin modülünün gerçek modellerle ölçümü (Set B/C, NFR-01; Set A hazırsa NFR-03)
+# Alt metin modülünün gerçek modellerle ölçümü (Set B/C, NFR-01; Set A geliştirme yarısında NFR-03)
 docker compose run --rm yanki python experiments/alt_eval.py
 
 # Gerçek model gerektiren testler (varsayılan test koşusunda seçilmez)
@@ -303,7 +303,7 @@ Raporlar bind mount sayesinde proje klasörüne yazılır ve ana makineden doğr
 
 ## Depo yapısı
 
-Hedeflenen yapı. Faz 0'da `core/{scan,rules,schema}.py`, `cli.py` ve `config.py`; Faz 1'de `core/keyboard/`, `core/evidence.py`, `fixtures/known_issues/`, `fixtures/clean/` ve `experiments/keyboard_eval.py`; Faz 2'de `core/alttext/`, `fixtures/images/`, `fixtures/alt_text_labeled/` (biçim tanımı; Set A bekleniyor) ve `experiments/alt_eval.py` oluşturuldu; diğerleri ilgili fazda eklenir:
+Hedeflenen yapı. Faz 0'da `core/{scan,rules,schema}.py`, `cli.py` ve `config.py`; Faz 1'de `core/keyboard/`, `core/evidence.py`, `fixtures/known_issues/`, `fixtures/clean/` ve `experiments/keyboard_eval.py`; Faz 2'de `core/alttext/`, `fixtures/images/`, `fixtures/alt_text_labeled/` (Set A) ve `experiments/alt_eval.py` oluşturuldu; diğerleri ilgili fazda eklenir:
 
 ```text
 yanki/
@@ -337,7 +337,7 @@ compose.yaml         # geliştirme ortamı (mevcut)
 | --- | --- | --- | --- |
 | 0 | İskelet: repo, `pyproject.toml`, CI, `yanki scan` ile axe-core → JSON (Docker ortamı hazır) | TAR-01..05, KUR-01..03, RAP-01 (JSON), NFR-08/11/15 | ✅ Tamamlandı |
 | 1 | Klavye modülü ve Set B/C test sayfaları | KLV-01..10, NFR-04/05 | ✅ Tamamlandı |
-| 2 | Alt metin analizi ve model karşılaştırma deneyi | ALT-01..12, NFR-01/03/12/13 | ✅ Tamamlandı (NFR-03 ve model seçimi Set A'yı bekliyor) |
+| 2 | Alt metin analizi ve model karşılaştırma deneyi | ALT-01..12, NFR-01/03/12/13 | 🔧 Kod tamam; NFR-03 tutmuyor, kalibrasyon ve model seçimi sürüyor |
 | 3 | Puanlama, HTML/PDF rapor, CI eşikleri | PUA-01..05, RAP-01..06, CLI-01..04 | ⏳ Sıradaki |
 | 4 | REST API, SQLite, Streamlit demo | API-01..05, UI-01, UI-03..06 | Planlandı |
 | 5 | Toplu tarama, Lighthouse/WAVE karşılaştırması, CSV | KAR-01..05 | Planlandı |

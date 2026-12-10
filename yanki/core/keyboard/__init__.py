@@ -75,8 +75,10 @@ async def run_keyboard(page: Page, cfg: KeyboardConfig, *, reset: ResetFn) -> Ke
     try:
         await _run(session, report)
     except Aborted as exc:
+        report.error = str(exc)
         session.warn(f"{exc}; kalan denetimler atlandı")
     except Exception as exc:
+        report.error = _line(exc)
         session.warn(f"beklenmeyen hata, kalan denetimler atlandı: {_line(exc)}")
     finally:
         page.remove_listener("dialog", on_dialog)

@@ -137,7 +137,7 @@ def test_without_models_scan_continues_with_warning() -> None:
 def test_report_schema() -> None:
     report = _fixture_report("clean/alt_ok.html")
     data = json.loads(report.model_dump_json())
-    assert data["schema_version"] == SCHEMA_VERSION == "0.3.0"
+    assert data["schema_version"] == SCHEMA_VERSION == "0.4.0"
     alt = data["alt_text"]
     assert alt["backend"] == "transformers" and alt["approach"] == "translate"
     assert alt["audited_images"] == 7 and alt["audited"] >= alt["audited_images"]

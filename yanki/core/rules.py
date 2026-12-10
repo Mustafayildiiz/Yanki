@@ -35,6 +35,9 @@ async (options) => {
       })),
     })),
     passes: r.passes.length,
+    audited_elements: new Set(
+      [...r.violations, ...r.passes].flatMap(x => x.nodes.map(n => JSON.stringify(n.target)))
+    ).size,
     incomplete: r.incomplete.length,
     inapplicable: r.inapplicable.length,
   };
@@ -135,7 +138,11 @@ async def run_axe(
     page: Page, *, tags: list[str], severity_map: Mapping[str, Severity]
 ) -> tuple[str, list[Finding], RulesSummary]:
     """axe-core'u çalıştırır; (çalışan axe sürümü, bulgular, özet) döner (KUR-03)."""
-    options = {"runOnly": {"type": "tag", "values": tags}, "resultTypes": ["violations"]}
+    # "passes" de istenir: aksi hâlde axe geçen kuralların öğelerini kırpar (N_kural).
+    options = {
+        "runOnly": {"type": "tag", "values": tags},
+        "resultTypes": ["violations", "passes"],
+    }
     result = await page.evaluate(_RUN_JS, options)
     findings = violations_to_findings(result["violations"], severity_map)
     summary = RulesSummary(
@@ -144,5 +151,6 @@ async def run_axe(
         passes=result["passes"],
         incomplete=result["incomplete"],
         inapplicable=result["inapplicable"],
+        audited_elements=result["audited_elements"],
     )
     return str(result["version"]), findings, summary

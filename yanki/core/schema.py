@@ -12,7 +12,7 @@ from typing import Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
-SCHEMA_VERSION = "0.3.0"
+SCHEMA_VERSION = "0.4.0"
 
 FindingType = Literal["rule", "alt_text", "keyboard"]
 Severity = Literal["critical", "important", "moderate", "low"]
@@ -247,6 +247,9 @@ class RulesSummary(BaseModel):
     incomplete: int
     """axe'ın kesin karar veremediği kural sayısı. Bulgu olarak raporlanmaz."""
     inapplicable: int
+    audited_elements: int = 0
+    """axe'ın bir kuraldan geçirdiği ya da kaldırdığı farklı öğe sayısı
+    (puanlamada ``N_kural``)."""
 
 
 class KeyboardStep(BaseModel):
@@ -281,6 +284,8 @@ class KeyboardReport(BaseModel):
     """Denetim türüne göre yapılan sonda sayısı."""
     skipped: list[str] = Field(default_factory=list)
     """Atlanan denetimler ve nedenleri."""
+    error: str | None = None
+    """Modül hatayla yarıda kaldıysa nedeni (NFR-16)."""
 
 
 ImageStatus = Literal["analyzed", "decorative", "skipped", "failed", "rule_only"]
@@ -336,6 +341,52 @@ class AltTextReport(BaseModel):
     """Modellerin belleğe yüklenme süresi."""
     seconds_per_image: float | None = None
     """Önbellek dışı, model analizi yapılan görsel başına ortalama süre (NFR-01)."""
+    error: str | None = None
+    """Modül bütünüyle hata verdiyse nedeni (NFR-16)."""
+
+
+ModuleName = Literal["rule", "alt_text", "keyboard"]
+
+
+class ModuleScore(BaseModel):
+    """Bir modülün alt puanı ve hesap girdileri (PUA-01, PUA-04, PUA-05)."""
+
+    module: ModuleName
+    score: float | None = Field(None, ge=0, le=100)
+    """``None``: puan verilemedi; nedeni ``reason`` içindedir."""
+    audited: int
+    """``N_m``: denetlenen öğe sayısı."""
+    weighted_sum: float
+    """Kesin bulgular üzerinden ``sum(w_i * c_i)``."""
+    findings: int
+    """Puana giren kesin bulgu sayısı."""
+    needs_review: int
+    """"Elle incele" bulgusu sayısı; puana girmez."""
+    reason: (
+        Literal[
+            "disabled", "failed", "models_unavailable", "images_not_analyzed", "nothing_to_audit"
+        ]
+        | None
+    ) = None
+    partial: bool = False
+    """Modül yarıda kaldı; puan yalnızca yapılan denetimleri yansıtır."""
+
+
+class Score(BaseModel):
+    """Taramanın puanı (SRS §7.1 Score, §7.2, PUA-02)."""
+
+    overall: float | None = Field(None, ge=0, le=100)
+    uncapped: float | None = Field(None, ge=0, le=100)
+    """Kritik bulgu tavanı uygulanmadan önceki genel puan."""
+    capped: bool = False
+    critical_cap: float
+    weight_covered: float
+    """Puanı olan modüllerin ağırlık toplamı; 1'den küçükse kapsam eksiktir."""
+    modules: list[ModuleScore]
+    module_weights: dict[ModuleName, float]
+    severity_weights: dict[Severity, float]
+    duplicates_excluded: int = 0
+    """İçerik modülünde sayıldığı için kural puanından düşülen eksik alt metin bulgusu."""
 
 
 class ScanReport(BaseModel):
@@ -354,6 +405,8 @@ class ScanReport(BaseModel):
     rules_summary: RulesSummary
     keyboard: KeyboardReport | None = None
     alt_text: AltTextReport | None = None
+    score: Score | None = None
+    """Puan (PUA-01..05)."""
     blocked_requests: list[BlockedRequest] = Field(default_factory=list)
     warnings: list[str] = Field(default_factory=list)
     artifacts: dict[str, bytes] = Field(default_factory=dict, exclude=True)

@@ -8,7 +8,7 @@ docker compose run --rm yanki python experiments/alt_eval.py --skip-bc --split t
 docker compose run --rm yanki python experiments/alt_eval.py --skip-bc --grid --download  # §8.3 adayları
 ```
 
-`--grid` BLIP-2'yi de içerir. SRS §8.3 ağır karşılaştırmayı Colab ya da Kaggle GPU'suna bırakır; yerelde CPU'da çalıştırmayın. Colab (T4 GPU) için defter: [experiments/colab_blip2.ipynb](../../experiments/colab_blip2.ipynb).
+`--grid` BLIP-2'yi de içerir. SRS §8.3 ağır karşılaştırmayı Colab ya da Kaggle GPU'suna bırakır; yerelde CPU'da çalıştırmayın. Colab (T4 GPU) için defter: [experiments/colab_blip2.ipynb](../../experiments/colab_blip2.ipynb). Defter `9bc2986` commit'ini çalıştırır; 2026-12-10 koşusunun özeti `CLAUDE.md` içindedir.
 
 ## Nasıl üretildi (sınırları okunmadan sonuç aktarılmamalı)
 

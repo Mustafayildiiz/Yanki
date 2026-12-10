@@ -113,3 +113,14 @@ def test_macro_f1_without_missing_class():
     pred = ["uygun", "uygun", "eksik"]
     result = alt_eval.prf(gold, pred)
     assert result["macro_f1"] > result["macro_f1_model"]  # eksik sonucu yukarı çeker
+
+
+def test_auc_is_threshold_free():
+    assert alt_eval.auc([0.9, 0.8], [0.1, 0.2]) == 1.0
+    assert alt_eval.auc([0.5], [0.5]) == 0.5
+    assert alt_eval.auc([], [0.1]) is None
+
+
+def test_grid_can_skip_blip2():
+    names = [name for name, _ in alt_eval.grid(("blip2-opt-2.7b",))]
+    assert len(names) == 6 and not any("blip2" in n for n in names)

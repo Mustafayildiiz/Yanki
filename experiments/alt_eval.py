@@ -25,6 +25,12 @@ kullanmadan, ``alt`` yokluğundan bulunur). Varsayılan ayrım ``dev``'dir; ``te
 yarısı eşik ayarlamak ya da model seçmek için kullanılmaz. ``--grid`` §8.3
 adaylarını aynı eşiklerle geliştirme yarısında karşılaştırır.
 
+Aynı eşikler (§8.3) mevcut varsayılan modellere göre ayarlıdır; başka bir modelin
+benzerlik ölçeği farklıysa F1 kısmen bunu ölçer. Bu yüzden eşiksiz bir ölçü de
+yazılır: ROC-AUC, "uygun" satırların "yetersiz" ve "uyumsuz" satırlardan daha
+yüksek skor alma olasılığıdır (yalnızca modelle karar verilen satırlar). ``AUC E5``
+ham E5 benzerliğinden, ``AUC birleşik`` eşik aralıklarına kırpılmış skordan hesaplanır.
+
 Eşikler kalibre edilmemiş başlangıç değerleridir; hedef tutmazsa sonuç
 gizlenmez, sapma raporlanır.
 """
@@ -44,8 +50,10 @@ from pathlib import Path
 from typing import Any
 
 from yanki.config import YankiConfig
+from yanki.core import alttext
 from yanki.core.alttext import CollectedImages, analyze
 from yanki.core.alttext.backend import BackendUnavailable, ImageInput, load_backend
+from yanki.core.alttext.classify import rescale
 from yanki.core.alttext.images import RASTER_MIMES, Gathered, sniff
 from yanki.core.scan import run_scan
 from yanki.core.schema import BoundingBox, Finding, PageElement
@@ -255,6 +263,34 @@ def select_split(rows: list[dict[str, str]], split: str) -> list[dict[str, str]]
     return rows if split == "all" else [r for r in rows if r.get("split") == split]
 
 
+def auc(higher: list[float], lower: list[float]) -> float | None:
+    """Mann-Whitney ROC-AUC: ``higher`` değerinin ``lower`` değerini geçme olasılığı."""
+    if not higher or not lower:
+        return None
+    wins = sum((h > x) + 0.5 * (h == x) for h in higher for x in lower)
+    return wins / (len(higher) * len(lower))
+
+
+def separation(rows: list[dict[str, str]], predictions: list[dict[str, Any]]) -> dict[str, Any]:
+    """Eşiksiz ayırt etme gücü: "uygun" ile "yetersiz"+"uyumsuz" (model satırları)."""
+
+    def one(field: str, lang: str | None = None) -> float | None:
+        good: list[float] = []
+        bad: list[float] = []
+        for row, p in zip(rows, predictions, strict=True):
+            if p[field] is None or (lang and (row.get("page_lang") or "tr") != lang):
+                continue
+            (good if row["label"] == "uygun" else bad).append(p[field])
+        return auc(good, bad)
+
+    return {
+        "auc_similarity": one("similarity"),
+        "auc_e5": one("e5_raw"),
+        "auc_e5_tr": one("e5_raw", "tr"),
+        "auc_e5_en": one("e5_raw", "en"),
+    }
+
+
 def classify_rows(rows: list[dict[str, str]], config: YankiConfig) -> dict[str, Any]:
     """Set A satırlarını hattın kendisiyle (tarayıcısız) sınıflandırır."""
     elements: list[PageElement] = []
@@ -285,8 +321,20 @@ def classify_rows(rows: list[dict[str, str]], config: YankiConfig) -> dict[str, 
     # Sayfa taramasındaki görsel sınırı (max_images) Set A'yı kesmesin.
     alt_cfg = config.alt_text.model_copy(update={"max_images": max(len(rows), 1)})
     config = config.model_copy(update={"alt_text": alt_cfg})
+    # Ham benzerlikler rapora yazılmaz (yalnızca kırpılmış hâlleri); AUC için yakalanır.
+    raws: list[tuple[float, float]] = []
+    original = alttext.judge
+
+    def spy(e5_raw: float, clip_raw: float, *args: Any, **kwargs: Any) -> Any:
+        raws.append((e5_raw, clip_raw))
+        return original(e5_raw, clip_raw, *args, **kwargs)
+
     t0 = time.perf_counter()
-    result = analyze(elements, collected, config, page_lang=None)
+    alttext.judge = spy
+    try:
+        result = analyze(elements, collected, config, page_lang=None)
+    finally:
+        alttext.judge = original
     wall = time.perf_counter() - t0
     pred: list[str] = []
     failed = 0
@@ -296,11 +344,34 @@ def classify_rows(rows: list[dict[str, str]], config: YankiConfig) -> dict[str, 
             pred.append("analiz_edilemedi")
         else:
             pred.append(rec.label or "uygun")
+    predictions: list[dict[str, Any]] = []
+    queue = iter(raws)
+    for row, rec, p in zip(rows, result.report.images, pred, strict=True):
+        e5_raw = clip_raw = None
+        if rec.similarity is not None:
+            e5_raw, clip_raw = next(queue)
+            # Sıra eşlemesinin doğruluğu: kırpılmış ham değer rapordakiyle aynı olmalı.
+            if abs(rescale(e5_raw, alt_cfg.e5_range) - rec.e5) >= 1e-3:
+                raise RuntimeError(f"ham skor sırası kaydı: {row['image']}")
+        predictions.append(
+            {
+                "image": row["image"],
+                "status": rec.status,
+                "pred": p,
+                "similarity": rec.similarity,
+                "e5_raw": e5_raw,
+                "clip_raw": clip_raw,
+            }
+        )
+    if next(queue, None) is not None:
+        raise RuntimeError("ham skor sayısı satırlarla uyuşmuyor")
     gold = [r["label"] for r in rows]
     scored = [(g, p) for g, p in zip(gold, pred, strict=True) if p != "analiz_edilemedi"]
     metrics = prf([g for g, _ in scored], [p for _, p in scored])
     return {
         **metrics,
+        **separation(rows, predictions),
+        "predictions": predictions,
         "n": len(rows),
         "failed": failed,
         "seconds_per_image": result.report.seconds_per_image,
@@ -311,10 +382,12 @@ def classify_rows(rows: list[dict[str, str]], config: YankiConfig) -> dict[str, 
     }
 
 
-def grid() -> list[tuple[str, dict[str, Any]]]:
+def grid(skip_captioners: tuple[str, ...] = ()) -> list[tuple[str, dict[str, Any]]]:
     """§8.3: iki yaklaşım × E5 boyutu × çeviri modeli × açıklama modeli."""
     out: list[tuple[str, dict[str, Any]]] = []
     for cap_name, cap in CANDIDATES["captioner"].items():
+        if cap_name in skip_captioners:
+            continue
         for e5_name, e5 in CANDIDATES["embedder"].items():
             for tr_name, tr in CANDIDATES["translator"].items():
                 name = f"translate/{tr_name}/{e5_name}/{cap_name}"
@@ -324,6 +397,11 @@ def grid() -> list[tuple[str, dict[str, Any]]]:
             models = {"captioner": cap, "embedder": e5}
             out.append((name, {"approach": "multilingual", "models": models}))
     return out
+
+
+def write_json(path: Path, data: dict[str, Any]) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8")
 
 
 # --- ana akış ---------------------------------------------------------------------------
@@ -337,6 +415,13 @@ def main() -> int:
         "--split", choices=("dev", "test", "all"), default="dev", help="Set A ayrımı."
     )
     parser.add_argument("--download", action="store_true", help="Eksik aday ağırlıklarını indir.")
+    parser.add_argument(
+        "--skip-captioner",
+        action="append",
+        default=[],
+        choices=tuple(CANDIDATES["captioner"]),
+        help="--grid dışında bırakılacak açıklama modeli (ör. BLIP-2 yerelde).",
+    )
     parser.add_argument("--skip-bc", action="store_true", help="Set B/C ölçümünü atla.")
     parser.add_argument("--json", type=Path, help="Sonuçları JSON olarak yaz.")
     args = parser.parse_args()
@@ -400,7 +485,7 @@ def main() -> int:
         rows = select_split(rows, args.split)
         print(f"\nSet A: {total} satır; ayrım '{args.split}' = {len(rows)} satır")
         print(f"Etiketleyiciler arası Cohen kappa: {text}")
-        candidates = grid() if args.grid else [("varsayılan", {})]
+        candidates = grid(tuple(args.skip_captioner)) if args.grid else [("varsayılan", {})]
         out["set_a"] = {"kappa": kappa, "kappa_n": kappa_n, "split": args.split, "candidates": {}}
         for name, overrides in candidates:
             cfg = real_config({**overrides, "allow_download": args.download})
@@ -414,8 +499,12 @@ def main() -> int:
             print(
                 f"  {name}: makro F1 = {res['macro_f1']:.3f} (hedef ≥ {F1_TARGET}), "
                 f"eksik hariç = {res['macro_f1_model']:.3f}, "
-                f"analiz edilemedi = {res['failed']}, sn/görsel = {spi}"
+                f"analiz edilemedi = {res['failed']}, sn/görsel = {spi}, "
+                f"AUC E5 = {res['auc_e5']:.3f}, AUC birleşik = {res['auc_similarity']:.3f}",
+                flush=True,
             )
+            if args.json:  # uzun ızgara yarıda kalırsa biten adaylar kaybolmasın
+                write_json(args.json, out)
             if args.verbose:
                 for label, m in res["per_class"].items():
                     print(
@@ -426,7 +515,7 @@ def main() -> int:
             ok = ok and out["set_a"]["candidates"]["varsayılan"]["macro_f1"] >= F1_TARGET
 
     if args.json:
-        args.json.write_text(json.dumps(out, ensure_ascii=False, indent=2), encoding="utf-8")
+        write_json(args.json, out)
     return 0 if ok else 1
 
 

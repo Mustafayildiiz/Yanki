@@ -67,6 +67,9 @@ class Evidence(BaseModel):
     """Açıklama ile alt metin arasındaki E5 benzerliği, 0–1'e eşlenmiş (ana sinyal)."""
     clip: float | None = Field(None, ge=0, le=1)
     """Görsel ile alt metin arasındaki CLIP benzerliği, 0–1'e eşlenmiş (ek sinyal)."""
+    clip_threshold: float | None = Field(None, ge=0, le=1)
+    """Yetersiz/uyumsuz ayrımının eşiği, ``clip`` ile aynı ölçekte: ``clip`` bunun
+    altındaysa uyumsuz. Ayrım birleşik skorla yapılıyorsa ``None``."""
     label: str | None = None
     """Alt metin sınıfı (ALT-06): ``uygun``, ``yetersiz``, ``uyumsuz``, ``eksik``."""
     method: Literal["rule", "model"] | None = None

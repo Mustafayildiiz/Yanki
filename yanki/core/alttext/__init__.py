@@ -38,7 +38,7 @@ from yanki.core.alttext.backend import (
     load_backend,
 )
 from yanki.core.alttext.cache import AnalysisCache, default_cache_dir, key
-from yanki.core.alttext.classify import judge
+from yanki.core.alttext.classify import judge, rescale
 from yanki.core.evidence import ArtifactStore
 from yanki.core.schema import AltTextReport, Evidence, Finding, ImageAnalysis, PageElement
 
@@ -496,6 +496,9 @@ def analyze(
                         similarity=verdict.score,
                         e5=verdict.e5,
                         clip=verdict.clip,
+                        clip_threshold=round(rescale(cfg.clip_mismatch_cosine, cfg.clip_range), 4)
+                        if cfg.mismatch_rule == "clip"
+                        else None,
                         label=verdict.label,
                         detail=verdict.review_reason,
                         screenshot=artifacts.add(thumb),

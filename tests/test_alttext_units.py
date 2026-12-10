@@ -23,6 +23,7 @@ from yanki.core.alttext.images import Gathered, decode_data_uri, sniff
 from yanki.core.schema import BoundingBox, PageElement
 
 CFG = AltTextConfig()
+SCORE_CFG = AltTextConfig(mismatch_rule="score")
 PNG = b"\x89PNG\r\n\x1a\n" + b"\x00" * 32
 
 
@@ -151,22 +152,48 @@ def test_rescale_clips_to_unit_interval() -> None:
 
 
 def test_labels_follow_thresholds() -> None:
-    assert label_for(CFG.ok_threshold, CFG) == "uygun"
-    assert label_for(CFG.ok_threshold - 1e-6, CFG) == "yetersiz"
-    assert label_for(CFG.mismatch_threshold, CFG) == "yetersiz"
-    assert label_for(CFG.mismatch_threshold - 1e-6, CFG) == "uyumsuz"
+    cfg = SCORE_CFG
+    assert label_for(cfg.ok_threshold, cfg) == "uygun"
+    assert label_for(cfg.ok_threshold - 1e-6, cfg) == "yetersiz"
+    assert label_for(cfg.mismatch_threshold, cfg) == "yetersiz"
+    assert label_for(cfg.mismatch_threshold - 1e-6, cfg) == "uyumsuz"
 
 
 def test_confidence_grows_with_distance_from_threshold() -> None:
-    assert confidence_for(CFG.ok_threshold, CFG) == 0.5
-    assert confidence_for(0.0, CFG) == 1.0
-    near = confidence_for(CFG.mismatch_threshold - 0.02, CFG)
-    far = confidence_for(CFG.mismatch_threshold - 0.15, CFG)
+    cfg = SCORE_CFG
+    assert confidence_for(cfg.ok_threshold, cfg) == 0.5
+    assert confidence_for(0.0, cfg) == 1.0
+    near = confidence_for(cfg.mismatch_threshold - 0.02, cfg)
+    far = confidence_for(cfg.mismatch_threshold - 0.15, cfg)
     assert 0.5 < near < far <= 1.0
 
 
+def test_clip_rule_splits_non_ok_by_raw_clip() -> None:
+    """ALT-06: uygun olmayan görselde yetersiz/uyumsuz ayrımını ham CLIP belirler."""
+    cut = CFG.clip_mismatch_cosine
+    below = CFG.ok_threshold - 0.01
+    assert CFG.mismatch_rule == "clip"
+    assert label_for(below, CFG, cut - 1e-6) == "uyumsuz"
+    assert label_for(below, CFG, cut) == "yetersiz"
+    assert label_for(0.0, CFG, cut + 0.05) == "yetersiz"  # birleşik skor ayrıma girmez
+    assert label_for(CFG.ok_threshold, CFG, 0.0) == "uygun"  # CLIP uygun kararını bozmaz
+    with pytest.raises(ValueError, match="CLIP"):
+        label_for(below, CFG)
+
+
+def test_clip_rule_confidence_follows_the_deciding_boundary() -> None:
+    """ALT-08: güven, kararı veren sınırlara uzaklıktan gelir."""
+    cut = CFG.clip_mismatch_cosine
+    assert confidence_for(0.0, CFG, cut) == 0.5  # CLIP sınırında
+    assert confidence_for(0.0, CFG, cut - 0.05) == 1.0
+    assert confidence_for(CFG.ok_threshold, CFG, cut - 0.05) == 0.5  # uygun sınırında
+    assert confidence_for(1.0, CFG, cut) == 1.0  # uygun: CLIP sınırı etkisiz
+    near = judge(0.75, cut - 0.005, CFG)
+    assert (near.label, near.needs_review) == ("uyumsuz", True)
+
+
 def test_judge_clear_mismatch_is_definite() -> None:
-    v = judge(e5_raw=0.70, clip_raw=0.15, cfg=CFG)
+    v = judge(e5_raw=0.70, clip_raw=0.05, cfg=CFG)
     assert (v.label, v.score, v.needs_review) == ("uyumsuz", 0.0, False)
     assert v.confidence == 1.0
 
@@ -175,9 +202,9 @@ def test_judge_near_threshold_needs_review() -> None:
     # e5 ve clip, birleşik skor mismatch eşiğinin hemen üstünde olacak biçimde seçilir.
     e5_raw = CFG.e5_range[0] + 0.31 * (CFG.e5_range[1] - CFG.e5_range[0])
     clip_raw = CFG.clip_range[0] + 0.31 * (CFG.clip_range[1] - CFG.clip_range[0])
-    v = judge(e5_raw, clip_raw, CFG)
+    v = judge(e5_raw, clip_raw, SCORE_CFG)
     assert v.label == "yetersiz"
-    assert v.needs_review and v.confidence < CFG.review_threshold
+    assert v.needs_review and v.confidence < SCORE_CFG.review_threshold
 
 
 def test_functional_image_and_text_caption_are_capped_to_review() -> None:
@@ -507,3 +534,32 @@ def test_blip2_uses_fp16_only_on_gpu_and_casts_inputs():
         backend._pil = lambda image: None
         assert backend.caption([object()]) == ["bir köpek"]
         assert seen[-1] == expected
+
+
+def test_model_findings_explain_the_clip_decision(tmp_path) -> None:
+    """CLAUDE.md §9: kanıt, sınıfı belirleyen eşiği taşır."""
+    cfg = YankiConfig().alt_text
+    expected = round(rescale(cfg.clip_mismatch_cosine, cfg.clip_range), 4)
+    elements = [_img(f"#m{i}", alt=f"kırmızı bir araba numara {i}") for i in range(20)]
+    collected = CollectedImages(
+        inputs={
+            e.selector: Gathered(image=_input(PNG + bytes([i])), source="response")
+            for i, e in enumerate(elements)
+        }
+    )
+    result = analyze(elements, collected, _fake_config(tmp_path), page_lang="tr")
+    model = [f for f in result.findings if f.evidence.method == "model"]
+    assert model
+    for f in model:
+        assert f.evidence.clip_threshold == expected
+        if f.evidence.label == "uyumsuz":
+            assert f.evidence.clip <= expected
+        else:
+            assert f.evidence.clip >= expected
+
+
+def test_default_embedder_is_e5_base() -> None:
+    """SRS §8.3, kullanıcı kararı 2026-12-10."""
+    models = YankiConfig().alt_text.models
+    assert models.embedder.id == "intfloat/multilingual-e5-base"
+    assert models.embedder.revision == "d128750597153bb5987e10b1c3493a34e5a4502a"

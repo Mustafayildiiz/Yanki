@@ -281,8 +281,8 @@ class AltTextModels(_Strict):
     )
     embedder: ModelRef = Field(
         default_factory=lambda: ModelRef(
-            id="intfloat/multilingual-e5-small",
-            revision="614241f622f53c4eeff9890bdc4f31cfecc418b3",
+            id="intfloat/multilingual-e5-base",
+            revision="d128750597153bb5987e10b1c3493a34e5a4502a",
         )
     )
     clip: ModelRef = Field(
@@ -373,8 +373,9 @@ def _default_stopwords() -> dict[str, list[str]]:
 class AltTextConfig(_Strict):
     """Alt metin ve içerik analizi ayarları (ALT-01..12, NFR-01, NFR-12, NFR-13).
 
-    Eşikler, ağırlıklar ve aralıklar **kalibre edilmemiş başlangıç değerleridir**;
-    Set A hazır olduğunda SRS §8.3 protokolüyle belirlenecektir (NFR-03).
+    ``clip_mismatch_cosine`` ve E5 boyutu Set A'nın geliştirme yarısında seçildi
+    (2026-12-10, SRS §8.3). ``ok_threshold``, ağırlıklar ve aralıklar **kalibre
+    edilmemiş başlangıç değerleridir** (NFR-03).
     """
 
     enabled: bool = True
@@ -441,8 +442,20 @@ class AltTextConfig(_Strict):
     """Uyum skoru = ağırlıklı ortalama; E5 ana sinyal, CLIP ek sinyal (ALT-04)."""
 
     ok_threshold: float = Field(0.55, ge=0, le=1)
+    """ALT-06: birleşik skor bunun altında değilse alt metin ``uygun``."""
+
+    mismatch_rule: Literal["clip", "score"] = "clip"
+    """``uygun`` olmayan görselde yetersiz/uyumsuz ayrımının dayanağı (ALT-06).
+    ``clip``: ham CLIP kosinüsü ``clip_mismatch_cosine`` altındaysa uyumsuz.
+    ``score``: birleşik skor ``mismatch_threshold`` altındaysa uyumsuz. E5 benzerliği
+    genel ama doğru metni yanlış özneden ayıramadığı için varsayılan ``clip``."""
+
+    clip_mismatch_cosine: float = Field(0.1778, ge=-1, le=1)
+    """``mismatch_rule = "clip"`` eşiği, **ham** CLIP kosinüsü cinsinden. ``translate``
+    yolu ve varsayılan modellerle seçildi; ``multilingual`` yolunun ölçeği farklıdır."""
+
     mismatch_threshold: float = Field(0.30, ge=0, le=1)
-    """Sınıf eşikleri (ALT-06): skor ≥ ok → uygun; ≥ mismatch → yetersiz; altı → uyumsuz."""
+    """Yalnızca ``mismatch_rule = "score"`` iken kullanılır."""
 
     confidence_margin: float = Field(0.2, gt=0)
     """Skorun en yakın eşiğe uzaklığı bu değere ulaştığında güven 1 olur."""

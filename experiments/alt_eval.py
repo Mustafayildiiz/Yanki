@@ -8,6 +8,7 @@ Kullanım (konteynerde, ``yanki models download`` sonrasında):
     python experiments/alt_eval.py --grid           # Set A'da §8.3 aday ızgarası
     python experiments/alt_eval.py --grid --download  # adayların ağırlıklarını indir
     python experiments/alt_eval.py --json out.json
+    python experiments/alt_eval.py --skip-bc --calibrate  # dev'den CLIP eşiği önerisi
 
 GPU'da çalıştırmak için ``YANKI_DEVICE=cuda`` (Colab: ``experiments/colab_blip2.ipynb``).
 Analiz edilemeyen satır yanlış tahmin sayılır ve çıkış kodu 1 olur.
@@ -427,6 +428,36 @@ def summary_line(name: str, res: dict[str, Any]) -> str:
     return text
 
 
+def calibrate_clip_cut(
+    rows: list[dict[str, str]], predictions: list[dict[str, Any]], *, ok_threshold: float
+) -> tuple[float, float]:
+    """``clip_mismatch_cosine`` adayı ve dev makro F1'i (örneklem içi, iyimser).
+
+    Aday kesimler ham CLIP değerlerinin 31 yüzdeliğidir; makro F1'i en yüksek ilk
+    aday seçilir ve satır üzerinde durmasın diye bir alt gözlemle ortası alınır.
+    """
+    gold = [r["label"] for r in rows]
+    clips = sorted(p["clip_raw"] for p in predictions if p["clip_raw"] is not None)
+
+    def score(cut: float) -> float:
+        pred = [
+            p["pred"]
+            if p["similarity"] is None
+            else "uygun"
+            if p["similarity"] >= ok_threshold
+            else "uyumsuz"
+            if p["clip_raw"] < cut
+            else "yetersiz"
+            for p in predictions
+        ]
+        return prf(gold, pred)["macro_f1"]
+
+    best = max((clips[int(q / 30 * (len(clips) - 1))] for q in range(31)), key=score)
+    lower = max((v for v in clips if v < best), default=best)
+    cut = (best + lower) / 2
+    return cut, score(cut)
+
+
 def release_memory() -> None:
     """Sıradaki adaydan önce öncekinin modellerini bellekten (GPU dâhil) bırakır."""
     gc.collect()
@@ -459,10 +490,15 @@ def main() -> int:
         help="--grid dışında bırakılacak açıklama modeli (ör. BLIP-2 yerelde).",
     )
     parser.add_argument("--skip-bc", action="store_true", help="Set B/C ölçümünü atla.")
+    parser.add_argument(
+        "--calibrate",
+        action="store_true",
+        help="Dev'den CLIP eşiği öner (hiçbir ayar yazılmaz).",
+    )
     parser.add_argument("--json", type=Path, help="Sonuçları JSON olarak yaz.")
     args = parser.parse_args()
-    if args.grid and args.split != "dev":
-        parser.error("--grid yalnızca --split dev ile çalışır (test yarısıyla model seçilmez).")
+    if (args.grid or args.calibrate) and args.split != "dev":
+        parser.error("--grid ve --calibrate yalnızca --split dev ile çalışır.")
 
     config = real_config({"allow_download": args.download})
     try:
@@ -542,6 +578,14 @@ def main() -> int:
             out["set_a"]["candidates"][name] = res
             ok = ok and not res["failed"]
             print(summary_line(name, res), flush=True)
+            if args.calibrate and not res["failed"]:
+                cut, value = calibrate_clip_cut(
+                    rows, res["predictions"], ok_threshold=cfg.alt_text.ok_threshold
+                )
+                print(
+                    f"      clip_mismatch_cosine önerisi: {cut:.4f} (dev makro F1 {value:.3f}, "
+                    f"örneklem içi); yapılandırmada: {cfg.alt_text.clip_mismatch_cosine}"
+                )
             release_memory()
             if args.json:  # uzun ızgara yarıda kalırsa biten adaylar kaybolmasın
                 write_json(args.json, out)

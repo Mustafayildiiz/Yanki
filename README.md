@@ -144,7 +144,7 @@ Modeller **CPU'da** çalışacak şekilde tasarlanır. GPU yalnızca isteğe ba�
 
 - görsel açıklama: BLIP-base veya BLIP-2;
 - uyum yöntemi: önce çevirip standart CLIP veya doğrudan çok dilli CLIP;
-- E5 boyutu: small veya base;
+- E5 boyutu: small veya base (şu an varsayılan: base, Set A geliştirme yarısında seçildi);
 - çeviri modeli: `opus-mt-tr-en` veya `opus-mt-tc-big-tr-en`.
 
 ## Puanlama

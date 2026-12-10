@@ -141,3 +141,16 @@ def test_failed_rows_count_as_wrong_and_are_reported(rows):
     assert res["failures"] == {"models_unavailable": res["failed"]}
     assert res["macro_f1"] < 1.0
     assert "GEÇERSİZ" in alt_eval.summary_line("aday", res)
+
+
+def test_clip_cut_is_midpoint_below_the_best_observed_value():
+    gold = ["uygun", "yetersiz", "yetersiz", "uyumsuz", "uyumsuz"]
+    clip = [0.30, 0.26, 0.22, 0.14, 0.10]
+    rows = [{"label": g} for g in gold]
+    predictions = [
+        {"similarity": 0.9 if g == "uygun" else 0.2, "clip_raw": c, "pred": g}
+        for g, c in zip(gold, clip, strict=True)
+    ]
+    cut, score = alt_eval.calibrate_clip_cut(rows, predictions, ok_threshold=0.55)
+    assert score == 1.0
+    assert cut == pytest.approx((0.22 + 0.14) / 2)

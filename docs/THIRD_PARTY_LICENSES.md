@@ -89,8 +89,8 @@ Ağırlıklar imaja ve depoya girmez; `HF_HOME` (`/models` volume'ü) altına in
 | `Salesforce/blip2-opt-2.7b` | `59a1ef6` | Kart: MIT. İçindeki dil modeli `facebook/opt-2.7b`: `license: other`, `commercial: false` | Aday görsel açıklama (SRS §8.3), varsayılan değil; yalnızca araştırma karşılaştırmasında kullanılır (2026-12-10'da kontrol edildi). Meta'nın OPT lisans metni (metaseq `projects/OPT/MODEL_LICENSE.md`, başlığı "OPT-175B License Agreement") yalnızca ticari olmayan araştırmaya izin verir; yazılımın ve ürettiği verinin ticari ya da üretim amaçlı kullanımını yasaklar. Kart ayrıca "research purposes only" der. Varsayılan yapılacaksa önce danışmanla değerlendirilmeli (proje lisansı açık sorusuyla birlikte). |
 | `Helsinki-NLP/opus-mt-tr-en` | `19c6542` | Apache-2.0 | Varsayılan çeviri (ALT-04). |
 | `Helsinki-NLP/opus-mt-tc-big-tr-en` | `2261c8f` | CC-BY-4.0 | Aday çeviri modeli (SRS §8.3), varsayılan değil. Kullanılırsa atıf zorunlu: Tiedemann & Thottingal (2020), "OPUS-MT — Building open translation services for the World"; kart "Please, cite if you use this model" der. |
-| `intfloat/multilingual-e5-small` | `614241f` | MIT | Varsayılan anlamsal benzerlik (ALT-04, ana sinyal). |
-| `intfloat/multilingual-e5-base` | `d128750` | MIT | Aday (SRS §8.3), varsayılan değil. |
+| `intfloat/multilingual-e5-small` | `614241f` | MIT | Aday (SRS §8.3), varsayılan değil. |
+| `intfloat/multilingual-e5-base` | `d128750` | MIT | Varsayılan anlamsal benzerlik (ALT-04, ana sinyal; 2026-12-10'dan itibaren). |
 | `openai/clip-vit-base-patch32` | `3d74acf` | MIT (openai/CLIP deposu, "Copyright (c) 2021 OpenAI") | Görsel–metin benzerliği (ALT-04, ek sinyal). HF kartında lisans alanı yok. Model kartı: "Any deployed use case of the model - whether commercial or not - is currently out of scope." ve yalnızca İngilizce. Danışmanla değerlendirilmeli (açık soru). |
 | `sentence-transformers/clip-ViT-B-32-multilingual-v1` | `58edf8c` | Apache-2.0 | Doğrudan çok dilli yol (ALT-04, `approach = "multilingual"`). Görsel kodlayıcısı OpenAI CLIP'tir; yukarıdaki kart notları geçerli. sentence-transformers kütüphanesi olmadan, düz transformers ile yüklenir. |
 

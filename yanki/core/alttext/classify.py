@@ -1,7 +1,7 @@
 """Uyum skoru, sınıf ve güven hesabı (ALT-03, ALT-04, ALT-06, ALT-08).
 
 Saf fonksiyonlardır; model gerektirmez ve verilen benzerlik değerleriyle test
-edilir. Eşikler ``AltTextConfig``'ten gelir (kalibre edilmemiş başlangıç değerleri).
+edilir. Eşikler ``AltTextConfig``'ten gelir.
 """
 
 from __future__ import annotations
@@ -26,21 +26,35 @@ def combine(e5: float, clip: float, cfg: AltTextConfig) -> float:
     return (cfg.e5_weight * e5 + cfg.clip_weight * clip) / total
 
 
-def label_for(score: float, cfg: AltTextConfig) -> Label:
-    """ALT-06 sınıfı: ``≥ ok`` uygun, ``≥ mismatch`` yetersiz, altı uyumsuz."""
+def _require_clip(clip_raw: float | None) -> float:
+    if clip_raw is None:
+        raise ValueError("mismatch_rule='clip' için ham CLIP benzerliği gerekir")
+    return clip_raw
+
+
+def label_for(score: float, cfg: AltTextConfig, clip_raw: float | None = None) -> Label:
+    """ALT-06 sınıfı. ``≥ ok`` uygun; değilse ``mismatch_rule`` yetersiz/uyumsuz ayırır."""
     if score >= cfg.ok_threshold:
         return "uygun"
-    if score >= cfg.mismatch_threshold:
-        return "yetersiz"
-    return "uyumsuz"
+    if cfg.mismatch_rule == "clip":
+        return "uyumsuz" if _require_clip(clip_raw) < cfg.clip_mismatch_cosine else "yetersiz"
+    return "yetersiz" if score >= cfg.mismatch_threshold else "uyumsuz"
 
 
-def confidence_for(score: float, cfg: AltTextConfig) -> float:
-    """Skorun en yakın karar eşiğine uzaklığından güven (0,5–1,0).
+def confidence_for(score: float, cfg: AltTextConfig, clip_raw: float | None = None) -> float:
+    """Kararı veren en yakın sınıra uzaklıktan güven (0,5–1,0).
 
-    Eşiğin tam üzerinde 0,5; ``confidence_margin`` kadar uzakta 1,0.
+    Sınırın tam üzerinde 0,5; ``confidence_margin`` kadar uzakta 1,0. ``clip``
+    kuralında CLIP uzaklığı ``clip_range`` genişliğine bölünerek skorla aynı 0–1
+    birimine getirilir; ``uygun`` kararında CLIP sınırı rol oynamaz.
     """
-    distance = min(abs(score - cfg.ok_threshold), abs(score - cfg.mismatch_threshold))
+    distance = abs(score - cfg.ok_threshold)
+    if cfg.mismatch_rule == "score":
+        distance = min(distance, abs(score - cfg.mismatch_threshold))
+    elif score < cfg.ok_threshold:
+        lo, hi = cfg.clip_range
+        clip_distance = abs(_require_clip(clip_raw) - cfg.clip_mismatch_cosine) / (hi - lo)
+        distance = min(distance, clip_distance)
     return round(0.5 + 0.5 * min(1.0, distance / cfg.confidence_margin), 4)
 
 
@@ -72,8 +86,8 @@ def judge(
     e5 = rescale(e5_raw, cfg.e5_range)
     clip = rescale(clip_raw, cfg.clip_range)
     score = round(combine(e5, clip, cfg), 4)
-    label = label_for(score, cfg)
-    confidence = confidence_for(score, cfg)
+    label = label_for(score, cfg, clip_raw)
+    confidence = confidence_for(score, cfg, clip_raw)
     reason: str | None = None
     if functional and cfg.functional_image_review:
         reason = "functional_image"

@@ -471,3 +471,39 @@ def test_lang_mismatch_is_review_only(tmp_path: object) -> None:
     assert [f.selector for f in lang] == ["#en"]
     assert lang[0].needs_review and lang[0].wcag == ["3.1.2"]
     assert (lang[0].evidence.lang, lang[0].evidence.detail) == ("en", "tr")
+
+
+def test_blip2_uses_fp16_only_on_gpu_and_casts_inputs():
+    """NFR-12: BLIP-2 GPU'da fp16; CPU ve BLIP-base değişmez."""
+    torch = pytest.importorskip("torch")
+    from transformers import BatchFeature
+
+    from yanki.core.alttext.backends import transformers as real
+
+    assert real.captioner_dtype("blip-2", "cuda") is torch.float16
+    assert real.captioner_dtype("blip-2", "cpu") is None
+    assert real.captioner_dtype("blip", "cuda") is None
+
+    seen = []
+
+    class Processor:
+        def __call__(self, images, return_tensors):
+            return BatchFeature({"pixel_values": torch.zeros(len(images), 3, 4, 4)})
+
+        def batch_decode(self, ids, skip_special_tokens):
+            return [" bir köpek "]
+
+    class Model:
+        def generate(self, pixel_values, **kwargs):
+            seen.append(pixel_values.dtype)
+            return [[0]]
+
+    for dtype, expected in ((None, torch.float32), (torch.float16, torch.float16)):
+        backend = object.__new__(real.TransformersBackend)
+        backend.cfg = YankiConfig().alt_text
+        backend.device = torch.device("cpu")
+        backend.captioner_dtype = dtype
+        backend._get = lambda role: (Processor(), Model())
+        backend._pil = lambda image: None
+        assert backend.caption([object()]) == ["bir köpek"]
+        assert seen[-1] == expected

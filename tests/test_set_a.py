@@ -131,3 +131,13 @@ def test_auc_is_threshold_free():
 def test_grid_can_skip_blip2():
     names = [name for name, _ in alt_eval.grid(("blip2-opt-2.7b",))]
     assert len(names) == 6 and not any("blip2" in n for n in names)
+
+
+def test_failed_rows_count_as_wrong_and_are_reported(rows):
+    # Ağırlık yok (conftest boş model dizinine yönlendirir): model satırları analiz edilemez.
+    sample = [next(r for r in rows if r["label"] == lbl) for lbl in alt_eval.LABELS]
+    res = alt_eval.classify_rows(sample, alt_eval.real_config())
+    assert res["failed"] >= 2
+    assert res["failures"] == {"models_unavailable": res["failed"]}
+    assert res["macro_f1"] < 1.0
+    assert "GEÇERSİZ" in alt_eval.summary_line("aday", res)

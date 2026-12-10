@@ -86,6 +86,7 @@ Ağırlıklar imaja ve depoya girmez; `HF_HOME` (`/models` volume'ü) altına in
 | Model | Revizyon | Lisans | Kullanım ve kart notları |
 | --- | --- | --- | --- |
 | `Salesforce/blip-image-captioning-base` | `82a3776` | BSD-3-Clause | Varsayılan görsel açıklama (ALT-05). Kart: "This release is for research purposes only in support of an academic paper." Kaynak depo (salesforce/BLIP) Mart 2026'da arşivlendi. |
+| `Salesforce/blip2-opt-2.7b` | `59a1ef6` | Kart: MIT. İçindeki dil modeli `facebook/opt-2.7b`: `license: other`, `commercial: false` | Aday görsel açıklama (SRS §8.3), varsayılan değil; yalnızca araştırma karşılaştırmasında kullanılır (2026-12-10'da kontrol edildi). Meta'nın OPT lisans metni (metaseq `projects/OPT/MODEL_LICENSE.md`, başlığı "OPT-175B License Agreement") yalnızca ticari olmayan araştırmaya izin verir; yazılımın ve ürettiği verinin ticari ya da üretim amaçlı kullanımını yasaklar. Kart ayrıca "research purposes only" der. Varsayılan yapılacaksa önce danışmanla değerlendirilmeli (proje lisansı açık sorusuyla birlikte). |
 | `Helsinki-NLP/opus-mt-tr-en` | `19c6542` | Apache-2.0 | Varsayılan çeviri (ALT-04). |
 | `Helsinki-NLP/opus-mt-tc-big-tr-en` | `2261c8f` | CC-BY-4.0 | Aday çeviri modeli (SRS §8.3), varsayılan değil. Kullanılırsa atıf zorunlu: Tiedemann & Thottingal (2020), "OPUS-MT — Building open translation services for the World"; kart "Please, cite if you use this model" der. |
 | `intfloat/multilingual-e5-small` | `614241f` | MIT | Varsayılan anlamsal benzerlik (ALT-04, ana sinyal). |

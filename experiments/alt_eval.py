@@ -9,6 +9,9 @@ Kullanım (konteynerde, ``yanki models download`` sonrasında):
     python experiments/alt_eval.py --grid --download  # adayların ağırlıklarını indir
     python experiments/alt_eval.py --json out.json
 
+GPU'da çalıştırmak için ``YANKI_DEVICE=cuda`` (Colab: ``experiments/colab_blip2.ipynb``).
+Analiz edilemeyen satır yanlış tahmin sayılır ve çıkış kodu 1 olur.
+
 Yalnızca gerçek arka uçla çalışır; sahte arka uç reddedilir (doğruluk sahte
 arka uçla ölçülmez). Önbellek kapalıdır, böylece görsel başına süre
 (NFR-01) gerçek çıkarım süresidir; model yükleme süresi ayrı yazılır.
@@ -40,6 +43,7 @@ from __future__ import annotations
 import argparse
 import asyncio
 import csv
+import gc
 import hashlib
 import json
 import sys
@@ -359,21 +363,29 @@ def classify_rows(rows: list[dict[str, str]], config: YankiConfig) -> dict[str, 
                 "status": rec.status,
                 "pred": p,
                 "similarity": rec.similarity,
+                "caption": rec.caption,
+                "alt_translated": rec.alt_translated,
                 "e5_raw": e5_raw,
                 "clip_raw": clip_raw,
             }
         )
     if next(queue, None) is not None:
         raise RuntimeError("ham skor sayısı satırlarla uyuşmuyor")
-    gold = [r["label"] for r in rows]
-    scored = [(g, p) for g, p in zip(gold, pred, strict=True) if p != "analiz_edilemedi"]
-    metrics = prf([g for g, _ in scored], [p for _, p in scored])
+    # "analiz_edilemedi" hiçbir sınıfla eşleşmez: başarısız satır skordan çıkarılmaz,
+    # yoksa (ör. GPU belleği taşınca) yalnızca kural satırlarıyla F1 yüksek görünürdü.
+    metrics = prf([r["label"] for r in rows], pred)
+    failures = Counter(
+        rec.reason or rec.status
+        for rec, p in zip(result.report.images, pred, strict=True)
+        if p == "analiz_edilemedi"
+    )
     return {
         **metrics,
         **separation(rows, predictions),
         "predictions": predictions,
         "n": len(rows),
         "failed": failed,
+        "failures": dict(failures),
         "seconds_per_image": result.report.seconds_per_image,
         "seconds_load": result.report.seconds_load,
         "seconds_wall": round(wall, 3),
@@ -397,6 +409,30 @@ def grid(skip_captioners: tuple[str, ...] = ()) -> list[tuple[str, dict[str, Any
             models = {"captioner": cap, "embedder": e5}
             out.append((name, {"approach": "multilingual", "models": models}))
     return out
+
+
+def summary_line(name: str, res: dict[str, Any]) -> str:
+    def num(value: float | None) -> str:
+        return "-" if value is None else f"{value:.3f}"
+
+    text = (
+        f"  {name}: makro F1 = {res['macro_f1']:.3f} (hedef ≥ {F1_TARGET}), "
+        f"eksik hariç = {res['macro_f1_model']:.3f}, "
+        f"analiz edilemedi = {res['failed']}, sn/görsel = {res['seconds_per_image']}, "
+        f"AUC E5 = {num(res['auc_e5'])}, AUC birleşik = {num(res['auc_similarity'])}"
+    )
+    if res["failed"]:
+        first = res["warnings"][0] if res["warnings"] else ""
+        text += f"\n      GEÇERSİZ ÖLÇÜM: {res['failures']} {first}"
+    return text
+
+
+def release_memory() -> None:
+    """Sıradaki adaydan önce öncekinin modellerini bellekten (GPU dâhil) bırakır."""
+    gc.collect()
+    torch = sys.modules.get("torch")
+    if torch is not None and torch.cuda.is_available():
+        torch.cuda.empty_cache()
 
 
 def write_json(path: Path, data: dict[str, Any]) -> None:
@@ -428,14 +464,23 @@ def main() -> int:
     if args.grid and args.split != "dev":
         parser.error("--grid yalnızca --split dev ile çalışır (test yarısıyla model seçilmez).")
 
-    config = real_config()
+    config = real_config({"allow_download": args.download})
     try:
-        load_backend(config.alt_text, device=config.device, seed=config.seed)
+        backend = load_backend(config.alt_text, device=config.device, seed=config.seed)
     except BackendUnavailable as exc:
         print(f"Gerçek modeller yüklenemedi: {exc}", file=sys.stderr)
         return 2
+    fallback = getattr(backend, "warnings", [])
+    if fallback:  # GPU istenip bulunamadıysa saatlerce CPU'da ölçüm yapılmasın
+        print(" ".join(fallback), file=sys.stderr)
+        return 2
 
-    out: dict[str, Any] = {"seed": config.seed, "config": config.alt_text.model_dump(mode="json")}
+    out: dict[str, Any] = {
+        "seed": config.seed,
+        "device": config.device,
+        "libraries": backend.library_versions(),
+        "config": config.alt_text.model_dump(mode="json"),
+    }
     ok = True
     if not args.skip_bc:
         results = asyncio.run(evaluate_bc(config))
@@ -495,14 +540,9 @@ def main() -> int:
                 print(f"  {name}: atlandı ({exc})")
                 continue
             out["set_a"]["candidates"][name] = res
-            spi = res["seconds_per_image"]
-            print(
-                f"  {name}: makro F1 = {res['macro_f1']:.3f} (hedef ≥ {F1_TARGET}), "
-                f"eksik hariç = {res['macro_f1_model']:.3f}, "
-                f"analiz edilemedi = {res['failed']}, sn/görsel = {spi}, "
-                f"AUC E5 = {res['auc_e5']:.3f}, AUC birleşik = {res['auc_similarity']:.3f}",
-                flush=True,
-            )
+            ok = ok and not res["failed"]
+            print(summary_line(name, res), flush=True)
+            release_memory()
             if args.json:  # uzun ızgara yarıda kalırsa biten adaylar kaybolmasın
                 write_json(args.json, out)
             if args.verbose:

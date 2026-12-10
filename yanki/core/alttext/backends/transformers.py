@@ -9,7 +9,9 @@
 
 Ağırlıklar sabit revizyonla ve varsayılan olarak yalnızca yerelden yüklenir
 (``local_files_only``); tarama sırasında indirme yapılmaz. GPU varsayılmaz:
-``device="cuda"`` seçilip GPU bulunmazsa CPU kullanılır (NFR-12).
+``device="cuda"`` seçilip GPU bulunmazsa CPU kullanılır (NFR-12). BLIP-2 GPU'da
+fp16 ile yüklenir (``captioner_dtype``); diğer her durumda ağırlıklar kendi
+duyarlılığıyla yüklenir.
 
 Bu modül torch gerektirir; ``ml`` ekstrası kurulu değilse içe aktarılamaz ve
 ``load_backend`` bunu ``BackendUnavailable``'a çevirir.
@@ -114,6 +116,19 @@ def local_model(ref: ModelRef, *, allow_download: bool) -> Path:
         raise BackendUnavailable(f"model indirilemedi: {ref.ref()}: {exc}") from exc
 
 
+def captioner_dtype(model_type: str, device: str) -> torch.dtype | None:
+    """Açıklama modelinin yükleme duyarlılığı; ``None`` ise ağırlığın kendisi (NFR-12).
+
+    BLIP-2 ağırlıkları fp32 olarak yaklaşık 15 GB'tır ve 16 GB'lık bir GPU ile
+    ücretsiz Colab'ın ana belleğine ancak fp16 ile sığar.
+    """
+    return torch.float16 if model_type == "blip-2" and device == "cuda" else None
+
+
+def _model_type(path: Path) -> str:
+    return json.loads((path / "config.json").read_text(encoding="utf-8"))["model_type"]
+
+
 def _mean_pool(hidden: torch.Tensor, mask: torch.Tensor) -> torch.Tensor:
     m = mask.unsqueeze(-1).to(hidden.dtype)
     return (hidden * m).sum(1) / m.sum(1).clamp(min=1e-9)
@@ -141,6 +156,9 @@ class TransformersBackend:
             self.warnings.append("CUDA istendi ama GPU bulunamadı; CPU kullanılıyor (NFR-12).")
             device = "cpu"
         self.device = torch.device(device)
+        if self.device.type == "cuda":
+            # Belirlenimci cuBLAS (NFR-06); ilk CUDA işleminden önce ayarlanmalı.
+            os.environ.setdefault("CUBLAS_WORKSPACE_CONFIG", ":4096:8")
         torch.manual_seed(seed)
         torch.use_deterministic_algorithms(True, warn_only=True)
         if cfg.num_threads:
@@ -161,13 +179,20 @@ class TransformersBackend:
             role: local_model(ref, allow_download=cfg.allow_download)
             for role, ref in self.roles.items()
         }
+        self.captioner_dtype = captioner_dtype(
+            _model_type(self.paths["captioner"]), self.device.type
+        )
         self._loaded: dict[str, Any] = {}
         self._lock = threading.Lock()
 
     # --- sürümler ---------------------------------------------------------------
 
     def versions(self) -> dict[str, str]:
-        return {role: ref.ref() for role, ref in sorted(self.roles.items())}
+        out = {role: ref.ref() for role, ref in sorted(self.roles.items())}
+        # Duyarlılık çıktıyı değiştirebilir; rapora ve önbellek anahtarına girer (NFR-06).
+        if self.captioner_dtype == torch.float16:
+            out["captioner"] += "+fp16"
+        return out
 
     def library_versions(self) -> dict[str, str]:
         return {"torch": torch.__version__, "transformers": dist_version("transformers")}
@@ -189,12 +214,10 @@ class TransformersBackend:
 
         path = self.paths[role]
         if role == "captioner":
-            model_type = json.loads((path / "config.json").read_text(encoding="utf-8"))[
-                "model_type"
-            ]
-            if model_type == "blip-2":
+            if _model_type(path) == "blip-2":
                 proc = tf.Blip2Processor.from_pretrained(path)
-                model = tf.Blip2ForConditionalGeneration.from_pretrained(path)
+                dtype = {"dtype": self.captioner_dtype} if self.captioner_dtype else {}
+                model = tf.Blip2ForConditionalGeneration.from_pretrained(path, **dtype)
             else:
                 proc = tf.BlipProcessor.from_pretrained(path)
                 model = tf.BlipForConditionalGeneration.from_pretrained(path)
@@ -262,6 +285,10 @@ class TransformersBackend:
         for start in range(0, len(images), self.cfg.batch_size):
             batch = [self._pil(img) for img in images[start : start + self.cfg.batch_size]]
             inputs = proc(images=batch, return_tensors="pt").to(self.device)
+            if self.captioner_dtype is not None:
+                # Yalnızca kayan noktalı girdiler dönüştürülür. ``model.dtype`` kullanılmaz:
+                # BLIP-2 bazı alt modülleri fp32 tutar.
+                inputs = inputs.to(self.captioner_dtype)
             ids = model.generate(
                 **inputs,
                 max_new_tokens=self.cfg.caption_max_tokens,

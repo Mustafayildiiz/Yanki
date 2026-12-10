@@ -26,7 +26,7 @@ from yanki.core.schema import (
     KeyboardReport,
     RulesSummary,
 )
-from yanki.core.scoring import compute_score
+from yanki.core.scoring import compute_score, threshold_failures
 
 CFG = ScoringConfig()
 
@@ -231,6 +231,40 @@ def test_order_of_findings_does_not_change_the_score() -> None:
 def test_config_rejects_bad_weights(bad) -> None:
     with pytest.raises(ValidationError):
         ScoringConfig(**bad)
+
+
+# --- Eşikler (CLI-03, RAP-04) --------------------------------------------------------------
+
+
+def test_min_score_compares_the_overall_score() -> None:
+    score = _score(_mixed())  # genel puan 60,0 (tavanlı)
+    assert threshold_failures(_mixed(), score, min_score=60.0) == []
+    assert len(threshold_failures(_mixed(), score, min_score=60.1)) == 1
+
+
+def test_min_score_fails_when_there_is_no_score() -> None:
+    score = _score([], rules=_rules(audited=0), alt=None, keyboard=None)
+    assert len(threshold_failures([], score, min_score=0.0)) == 1
+
+
+@pytest.mark.parametrize(
+    ("severity", "fail_on", "fails"),
+    [
+        ("critical", "critical", True),
+        ("important", "critical", False),
+        ("important", "important", True),
+        ("critical", "low", True),
+        ("low", "moderate", False),
+    ],
+)
+def test_fail_on_means_that_severity_or_worse(severity, fail_on, fails) -> None:
+    findings = [_finding("rule", severity)]
+    assert bool(threshold_failures(findings, _score(findings), fail_on=fail_on)) is fails
+
+
+def test_fail_on_ignores_review_findings() -> None:
+    findings = [_finding("keyboard", "critical", needs_review=True)]
+    assert threshold_failures(findings, _score(findings), fail_on="low") == []
 
 
 @pytest.mark.browser

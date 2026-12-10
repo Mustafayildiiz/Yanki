@@ -33,9 +33,11 @@ from yanki.core.schema import (
     ModuleScore,
     RulesSummary,
     Score,
+    Severity,
 )
 
 _DIGITS = 1
+_SEVERITY_ORDER: tuple[Severity, ...] = ("critical", "important", "moderate", "low")
 
 
 def _content_audit(alt: AltTextReport | None) -> tuple[int, str | None]:
@@ -163,3 +165,29 @@ def compute_score(
         severity_weights=dict(cfg.severity_weights),
         duplicates_excluded=duplicates,
     )
+
+
+def threshold_failures(
+    findings: Sequence[Finding],
+    score: Score,
+    *,
+    min_score: float | None = None,
+    fail_on: Severity | None = None,
+) -> list[str]:
+    """Aşılan eşiklerin açıklamaları; boş liste "geçti" demektir (CLI-03, RAP-04).
+
+    ``fail_on`` verilen ciddiyeti ve daha ağırlarını kapsar, yalnızca kesin
+    bulgulara bakar. Puan hesaplanamadıysa ``min_score`` geçilmiş sayılmaz.
+    """
+    failures: list[str] = []
+    if min_score is not None:
+        if score.overall is None:
+            failures.append(f"puan hesaplanamadı, en düşük puan {min_score:g} doğrulanamıyor")
+        elif score.overall < min_score:
+            failures.append(f"genel puan {score.overall:g}, en düşük puan {min_score:g}")
+    if fail_on is not None:
+        levels = _SEVERITY_ORDER[: _SEVERITY_ORDER.index(fail_on) + 1]
+        count = sum(1 for f in findings if f.severity in levels and not f.needs_review)
+        if count:
+            failures.append(f"'{fail_on}' ya da daha ağır {count} kesin bulgu")
+    return failures

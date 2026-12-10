@@ -3,7 +3,7 @@
 Çıkış kodları (CLI-03):
 
 - 0: başarılı
-- 1: eşik aşıldı (Faz 3: ``--min-score`` / ``--fail-on``)
+- 1: eşik aşıldı (``--min-score`` / ``--fail-on``, RAP-04); rapor yine yazılır
 - 2: kullanım hatası (geçersiz ya da politika gereği reddedilen hedef)
 - 3: tarama yapılamadı (TAR-05)
 """
@@ -12,7 +12,7 @@ from __future__ import annotations
 
 import asyncio
 import sys
-from enum import IntEnum
+from enum import IntEnum, StrEnum
 from pathlib import Path
 from typing import Annotated
 
@@ -26,6 +26,7 @@ from yanki.core.alttext.backend import BackendUnavailable
 from yanki.core.errors import ScanError, TargetError
 from yanki.core.evidence import save_evidence
 from yanki.core.scan import run_scan
+from yanki.core.scoring import threshold_failures
 
 
 class ExitCode(IntEnum):
@@ -33,6 +34,18 @@ class ExitCode(IntEnum):
     THRESHOLD = 1
     USAGE = 2
     SCAN_FAILED = 3
+
+
+class Device(StrEnum):
+    CPU = "cpu"
+    CUDA = "cuda"
+
+
+class FailOn(StrEnum):
+    CRITICAL = "critical"
+    IMPORTANT = "important"
+    MODERATE = "moderate"
+    LOW = "low"
 
 
 SUPPORTED_FORMATS = {"json"}
@@ -109,6 +122,26 @@ def scan(
             help="localhost ve yerel ağ adreslerinin taranmasına izin ver (NFR-08).",
         ),
     ] = False,
+    device: Annotated[
+        Device | None,
+        typer.Option("--device", help="Model çıkarım aygıtı; GPU yoksa CPU kullanılır (CLI-04)."),
+    ] = None,
+    min_score: Annotated[
+        float | None,
+        typer.Option(
+            "--min-score",
+            min=0,
+            max=100,
+            help="Genel puan bunun altındaysa çıkış kodu 1 (CLI-03).",
+        ),
+    ] = None,
+    fail_on: Annotated[
+        FailOn | None,
+        typer.Option(
+            "--fail-on",
+            help="Bu ciddiyette ya da daha ağır kesin bulgu varsa çıkış kodu 1 (CLI-03).",
+        ),
+    ] = None,
 ) -> None:
     """Bir sayfayı tarar ve bulguları ortak şemayla raporlar (TAR, KUR, KLV, RAP-01).
 
@@ -143,6 +176,8 @@ def scan(
         overrides["allow_private_network"] = True
     if overrides:
         config = config.model_copy(update={"scan": config.scan.model_copy(update=overrides)})
+    if device is not None:
+        config = config.model_copy(update={"device": device.value})
 
     try:
         report = asyncio.run(run_scan(target, config))
@@ -175,6 +210,23 @@ def scan(
             f"{len(report.elements)} öğe. Rapor: {output}",
             err=True,
         )
+
+    if report.score is None or (min_score is None and fail_on is None):
+        return
+    missing = [m.module for m in report.score.modules if m.score is None]
+    if min_score is not None and missing:
+        typer.echo(
+            f"Uyarı: genel puan şu modüller olmadan hesaplandı: {', '.join(missing)}.", err=True
+        )
+    failures = threshold_failures(
+        report.findings,
+        report.score,
+        min_score=min_score,
+        fail_on=fail_on.value if fail_on else None,
+    )
+    if failures:
+        typer.echo(f"Eşik aşıldı: {'; '.join(failures)}.", err=True)
+        raise typer.Exit(int(ExitCode.THRESHOLD))
 
 
 models_app = typer.Typer(help="Alt metin modelleri (Faz 2).", no_args_is_help=True)

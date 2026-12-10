@@ -1,0 +1,169 @@
+image,alt,page_lang,context,label_a,label_b,label,split,variant
+images/0001.jpg,Dekorasyon,tr,Hediyelik eşya,yetersiz,,yetersiz,dev,kapsayici
+images/0002.jpg,Arka kapısı açık klasik ambulansın içinde sedye,tr,Klasik araç sergisi,uygun,,uygun,test,ayrintili
+images/0003.jpg,Şantiyede kazı yapan sarı bir iş makinesi,tr,Tarım arazileri,uyumsuz,,uyumsuz,test,yakin
+images/0004.jpg,Ahşap masada siyah klavye,tr,Ekipman,uygun,,uygun,test,kisa
+images/0005.jpg,"Ahşap sıraların dizildiği, tavan vantilatörlü boş bir derslik",tr,Eğitim binası,uygun,,uygun,test,ayrintili
+images/0006.jpg,Hayvan,tr,Çiftlik hayatı,yetersiz,,yetersiz,dev,kapsayici
+images/0007.jpg,A modern glass office tower reflecting the sky,en,Cathedral square,uyumsuz,,uyumsuz,test,yakin
+images/0008.jpg,An erupting volcano pouring out lava,en,Winter trips,uyumsuz,,uyumsuz,dev,yakin
+images/0009.jpg,Akvaryumda yüzen renkli balıklar,tr,Belediye binası,uyumsuz,,uyumsuz,test,uzak
+images/0010.jpg,Rafları kitaplarla dolu bir kütüphane,tr,Tesisimiz,uyumsuz,,uyumsuz,test,uzak
+images/0011.jpg,Dumanı tüten bir kâse mercimek çorbası,tr,Seramik atölyesi,uyumsuz,,uyumsuz,test,yakin
+images/0012.jpg,Bulutların arkasından süzülen güneşin altında kum tepeleri ve uzakta iki kişi,tr,Çöl turu,uygun,,uygun,test,ayrintili
+images/0013.jpg,"Masa lambası, dizüstü bilgisayar ve üst üste kitaplar bulunan çalışma masası",tr,Ofis hizmetleri,uygun,,uygun,dev,ayrintili
+images/0014.jpg,photo,en,Our countryside,yetersiz,,yetersiz,dev,genel_ifade
+images/0015.jpg,Duvara asılı eski bir saat,tr,Botanik bahçesi,uyumsuz,,uyumsuz,dev,uzak
+images/0016.jpg,Doğa,tr,Bahçemizden,yetersiz,,yetersiz,dev,kapsayici
+images/0017.jpg,fotoğraf,tr,Havalimanı,yetersiz,,yetersiz,dev,genel_ifade
+images/0018.jpg,Looking up a spiral staircase towards an octagonal glass skylight,en,Museum architecture,uygun,,uygun,dev,ayrintili
+images/0019.jpg,Tabağında kaşık ve küçük kurabiyeyle bir fincan köpüklü sütlü kahve,tr,Kafe menüsü,uygun,,uygun,test,ayrintili
+images/0020.jpg,Köşemiz,tr,Mektup etkinliği,yetersiz,,yetersiz,test,kapsayici
+images/0021.jpg,Manzara,tr,Yürüyüş rotaları,yetersiz,,yetersiz,dev,kapsayici
+images/0022.jpg,Yolculuk anısı,tr,Gemi turu,yetersiz,,yetersiz,test,kapsayici
+images/0023.jpg,,tr,,eksik,,eksik,dev,alt_yok
+images/0024.jpg,Saksıda kırmızı beyaz amarilis çiçekleri,tr,Sera sergisi,uygun,,uygun,test,kisa
+images/0025.jpg,Orman kıyısındaki tarlada kıvrılan tekerlek izleri,tr,Tarım arazileri,uygun,,uygun,test,ayrintili
+images/0026.jpg,Karlı parkta kırmızı sivri çatılı eski bir telefon kulübesi,tr,Eski haberleşme araçları,uygun,,uygun,test,ayrintili
+images/0027.jpg,Kasaba meydanında saat kulesi ve çevresindeki taş binalar,tr,Şehir merkezi,uygun,,uygun,test,ayrintili
+images/0028.jpg,,tr,,eksik,,eksik,dev,alt_yok
+images/0029.jpg,Exhibit,en,Transport museum,yetersiz,,yetersiz,dev,kapsayici
+images/0030.jpg,Yapı,tr,Tarihi eserler,yetersiz,,yetersiz,test,kapsayici
+images/0031.jpg,görsel,tr,Liman kenti,yetersiz,,yetersiz,test,genel_ifade
+images/0032.jpg,Toplantı salonunda konuşma yapan bir yönetici,tr,Bahar şenliği,uyumsuz,,uyumsuz,dev,uzak
+images/0033.jpg,Koşu bandında egzersiz yapan bir sporcu,tr,Baskı koleksiyonu,uyumsuz,,uyumsuz,test,uzak
+images/0034.jpg,Altın işlemeli antika bir masa saati,tr,Bilim aletleri,uyumsuz,,uyumsuz,dev,yakin
+images/0035.jpg,Limanda yük boşaltan dev vinçler,tr,Yenilenebilir enerji,uyumsuz,,uyumsuz,test,yakin
+images/0036.jpg,image1.png,tr,Sanat tarihi,yetersiz,,yetersiz,test,genel_ifade
+images/0037.jpg,Sokak,tr,Posta hizmetleri,yetersiz,,yetersiz,dev,kapsayici
+images/0038.jpg,Dalgaların vurduğu kumlu bir sahil,tr,Yürüyüş rotaları,uyumsuz,,uyumsuz,test,yakin
+images/0039.jpg,Passengers boarding a bus at a terminal,en,Flower park,uyumsuz,,uyumsuz,dev,uzak
+images/0040.jpg,Çimenlerin üzerinde koşan bir köpek,tr,Konut projeleri,uyumsuz,,uyumsuz,dev,uzak
+images/0041.jpg,Watercolour of women selling produce at a small market stall,en,Drawings collection,uygun,,uygun,test,ayrintili
+images/0042.jpg,Mutfakta sebze doğrayan bir aşçı,tr,Kış turizmi,uyumsuz,,uyumsuz,test,uzak
+images/0043.jpg,,tr,,eksik,,eksik,test,alt_yok
+images/0044.jpg,Beyaz yataklarıyla bir hastane koğuşu,tr,Eğitim binası,uyumsuz,,uyumsuz,test,yakin
+images/0045.jpg,Kırmızı çift katlı otobüs,tr,Toplu taşıma,uygun,,uygun,dev,kisa
+images/0046.jpg,Elinde yay tutarak köpeğiyle koşan bir avcıyı gösteren bronz heykel,tr,Müze koleksiyonu,uygun,,uygun,dev,ayrintili
+images/0047.jpg,A sailing boat crossing a calm bay,en,Peaks of the region,uyumsuz,,uyumsuz,test,uzak
+images/0048.jpg,"Ortasında çukur olan, yassı ve yuvarlak eski bir ekmek",tr,Arkeoloji koleksiyonu,uygun,,uygun,dev,ayrintili
+images/0049.jpg,An old white pickup and a rusty sedan abandoned on a grassy field,en,Vintage vehicles,uygun,,uygun,dev,ayrintili
+images/0050.jpg,Deniz,tr,Kıyı gezisi,yetersiz,,yetersiz,dev,kapsayici
+images/0051.jpg,Boş bir köy yolunda ilerleyen at arabası,tr,Şehir yürüyüşü,uyumsuz,,uyumsuz,dev,yakin
+images/0052.jpg,,tr,,eksik,,eksik,dev,alt_yok
+images/0053.jpg,An outdoor half court with a single basketball hoop beside a tree-lined lane,en,Neighbourhood sports,uygun,,uygun,dev,ayrintili
+images/0054.jpg,Şaha kalkmış bir atı gösteren gravür,tr,Baskı koleksiyonu,uyumsuz,,uyumsuz,dev,yakin
+images/0055.jpg,Eşya,tr,Antika köşesi,yetersiz,,yetersiz,dev,kapsayici
+images/0056.jpg,,tr,,eksik,,eksik,test,alt_yok
+images/0057.jpg,Our facility,en,Astronomy club,yetersiz,,yetersiz,test,kapsayici
+images/0058.jpg,Çayırda otlayan beyaz koyun sürüsü,tr,Çiftlik hayatı,uyumsuz,,uyumsuz,dev,yakin
+images/0059.jpg,Yiyecekler,tr,Semt pazarı,yetersiz,,yetersiz,test,kapsayici
+images/0060.jpg,,tr,,eksik,,eksik,test,alt_yok
+images/0061.jpg,Hizmetlerimiz,tr,Havalimanı,yetersiz,,yetersiz,test,kapsayici
+images/0062.jpg,Kadife kutusunda duran bir keman,tr,Müzik atölyesi,uyumsuz,,uyumsuz,dev,yakin
+images/0063.jpg,,tr,,eksik,,eksik,test,alt_yok
+images/0064.jpg,Meydanda duran kırmızı bir posta kutusu,tr,Mahalle kitaplığı,uyumsuz,,uyumsuz,test,yakin
+images/0065.jpg,Üzerinde küçük bir plaket olan eski ahşap bank,tr,Anma bankları,uygun,,uygun,dev,ayrintili
+images/0066.jpg,Boş koltuklarıyla bir sinema salonu,tr,Kütüphanemizden,uyumsuz,,uyumsuz,test,yakin
+images/0067.jpg,Gezimizden,tr,Çöl turu,yetersiz,,yetersiz,dev,kapsayici
+images/0068.jpg,Eski bir fotoğraf,tr,Spor tarihi,yetersiz,,yetersiz,dev,kapsayici
+images/0069.jpg,"Siyah tavada, bir dilimi kaldırılan pizza",tr,Menü,uygun,,uygun,test,ayrintili
+images/0070.jpg,Ahşap iskele kazıklarının arkasında kırmızı tepeli küçük beyaz deniz feneri,tr,Kıyı gezisi,uygun,,uygun,dev,ayrintili
+images/0071.jpg,Tepede dönen üç kanatlı modern rüzgar türbini,tr,Tarihi yapılar,uyumsuz,,uyumsuz,test,yakin
+images/0072.jpg,,en,,eksik,,eksik,dev,alt_yok
+images/0073.jpg,,tr,,eksik,,eksik,dev,alt_yok
+images/0074.jpg,,tr,,eksik,,eksik,test,alt_yok
+images/0075.jpg,"A tabby and white cat curled up on a window ledge, looking at the camera",en,Street cats,uygun,,uygun,test,ayrintili
+images/0076.jpg,Sonbahar yapraklarıyla kaplı parkta yol kenarında boş bir bank,tr,Parklarımız,uygun,,uygun,dev,ayrintili
+images/0077.jpg,Araç,tr,Demiryolu mirası,yetersiz,,yetersiz,dev,kapsayici
+images/0078.jpg,Metal bicycle-shaped racks standing among fallen leaves in a wooded clearing,en,Park facilities,uygun,,uygun,dev,ayrintili
+images/0079.jpg,Teknoloji,tr,Ofis hizmetleri,yetersiz,,yetersiz,test,kapsayici
+images/0080.jpg,aerial_final_v2.jpg,en,Regional planning,yetersiz,,yetersiz,dev,genel_ifade
+images/0081.jpg,Tarlada sıralanmış cam seralar,tr,Yenilenebilir enerji,uyumsuz,,uyumsuz,dev,yakin
+images/0082.jpg,"Uzun beyaz tabakta üzeri erimiş peynirli, sebzeli ekmek dilimleri",tr,Başlangıçlar,uygun,,uygun,test,ayrintili
+images/0083.jpg,,tr,,eksik,,eksik,test,alt_yok
+images/0084.jpg,"Marinanın üzerinde yükselen, üzerinde Eriksberg yazan turuncu portal vinç",tr,Liman bölgesi,uygun,,uygun,dev,ayrintili
+images/0085.jpg,,tr,,eksik,,eksik,test,alt_yok
+images/0086.jpg,Müzede sergilenen yeşil bir askeri tank,tr,İtfaiye müzesi,uyumsuz,,uyumsuz,dev,yakin
+images/0087.jpg,A snowy mountain peak above the clouds,en,Dining,uyumsuz,,uyumsuz,dev,uzak
+images/0088.jpg,resim,tr,Doğa rehberi,yetersiz,,yetersiz,test,genel_ifade
+images/0089.jpg,Duman çıkaran yüksek bir fabrika bacası,tr,Anıtlar,uyumsuz,,uyumsuz,test,yakin
+images/0090.jpg,Gece ışıklandırılmış Gotik kilise kalıntısı,tr,Tarihi yapılar,uygun,,uygun,dev,kisa
+images/0091.jpg,Doğadan bir görünüm,tr,Gezi notları,yetersiz,,yetersiz,dev,kapsayici
+images/0092.jpg,Kenarı yeşil ve altın yaprak motifli beyaz porselen tabak,tr,Sofra takımları,uygun,,uygun,test,ayrintili
+images/0093.jpg,Drink,en,Summer menu,yetersiz,,yetersiz,dev,kapsayici
+images/0094.jpg,IMG_4821.jpg,tr,Yayla hayvancılığı,yetersiz,,yetersiz,dev,genel_ifade
+images/0095.jpg,Ulaşım,tr,Çevreci şehir,yetersiz,,yetersiz,test,kapsayici
+images/0096.jpg,,tr,,eksik,,eksik,dev,alt_yok
+images/0097.jpg,Etkinlik,tr,Gençlik ve spor,yetersiz,,yetersiz,test,kapsayici
+images/0098.jpg,Drawing,en,Print collection,yetersiz,,yetersiz,dev,kapsayici
+images/0099.jpg,Deniz kıyısında beyaz bir deniz feneri,tr,Tarihi yapılar,uyumsuz,,uyumsuz,test,yakin
+images/0100.jpg,,en,,eksik,,eksik,test,alt_yok
+images/0101.jpg,Armalı kabartmalarla süslü taş çeşme kaidesine sıçrayan sular,tr,Meydan çeşmeleri,uygun,,uygun,test,ayrintili
+images/0102.jpg,,tr,,eksik,,eksik,dev,alt_yok
+images/0103.jpg,picture,en,Community garden,yetersiz,,yetersiz,test,genel_ifade
+images/0104.jpg,Sahilde güneşlenen insanlar,tr,Posta hizmetleri,uyumsuz,,uyumsuz,test,uzak
+images/0105.jpg,A man typing a letter on an old typewriter,en,Recital evenings,uyumsuz,,uyumsuz,dev,yakin
+images/0106.jpg,DSC_0097.JPG,en,Hardware archive,yetersiz,,yetersiz,test,genel_ifade
+images/0107.jpg,,en,,eksik,,eksik,dev,alt_yok
+images/0108.jpg,Watercolour of a woman in a red dress holding an umbrella,en,Collection highlights,uygun,,uygun,test,ayrintili
+images/0109.jpg,,en,,eksik,,eksik,test,alt_yok
+images/0110.jpg,,tr,,eksik,,eksik,dev,alt_yok
+images/0111.jpg,2170 numaralı tarihi kırmızı tramvay,tr,Nostaljik tramvay geçidi,uygun,,uygun,test,kisa
+images/0112.jpg,Kütüphanede dolu raflar ve yanında önerilen kitaplar standı,tr,Kütüphanemizden,uygun,,uygun,dev,ayrintili
+images/0113.jpg,İnsanlar,tr,Eğitim programları,yetersiz,,yetersiz,test,kapsayici
+images/0114.jpg,Three brass piano pedals seen from above,en,Instrument parts,uygun,,uygun,test,ayrintili
+images/0115.jpg,Dantel örtünün üzerinde duran bir flüt,tr,Müzik atölyesi,uyumsuz,,uyumsuz,dev,yakin
+images/0116.jpg,Tabakta dilimlenmiş çikolatalı pasta,tr,Sokak hayvanları,uyumsuz,,uyumsuz,test,uzak
+images/0117.jpg,Sepette taze toplanmış elmalar,tr,Sağlık hizmetleri,uyumsuz,,uyumsuz,dev,uzak
+images/0118.jpg,Şapkalı kalabalığın saha kenarından maç izlediği eski siyah beyaz fotoğraf,tr,Spor tarihi,uygun,,uygun,test,ayrintili
+images/0119.jpg,Dalında açmış kırmızı bir gül,tr,Bahçemizden,uyumsuz,,uyumsuz,dev,yakin
+images/0120.jpg,Pazarda satılan renkli baharat çuvalları,tr,Işık çalışmaları,uyumsuz,,uyumsuz,dev,uzak
+images/0121.jpg,Çiçek süslemeli kapların yanında duran iki porselen papağan biblosu,tr,Dekoratif sanatlar sergisi,uygun,,uygun,dev,ayrintili
+images/0122.jpg,Bir kişi,tr,Portre çalışmaları,yetersiz,,yetersiz,dev,kapsayici
+images/0123.jpg,Araç,tr,İtfaiye tanıtım günü,yetersiz,,yetersiz,dev,kapsayici
+images/0124.jpg,Landscape view,en,Travel diary,yetersiz,,yetersiz,test,kapsayici
+images/0125.jpg,A yellow school bus parked in front of a school,en,Heritage parade,uyumsuz,,uyumsuz,test,yakin
+images/0126.jpg,,tr,,eksik,,eksik,test,alt_yok
+images/0127.jpg,Kemerli çelik çatıyla örtülü yüzme havuzu,tr,Tesisimiz,uygun,,uygun,dev,kisa
+images/0128.jpg,İç mekan,tr,Kütüphanemizden,yetersiz,,yetersiz,test,kapsayici
+images/0129.jpg,A red double-decker bus driving through the city,en,Rail heritage,uyumsuz,,uyumsuz,dev,yakin
+images/0130.jpg,Equipment,en,Astronomy club,yetersiz,,yetersiz,dev,kapsayici
+images/0131.jpg,Plant,en,Garden notes,yetersiz,,yetersiz,test,kapsayici
+images/0132.jpg,Çıplak bir ağacın çevresinde otlayan koyun sürüsü,tr,Yayla hayvancılığı,uygun,,uygun,dev,ayrintili
+images/0133.jpg,Piyano çalan bir müzisyenin elleri,tr,Hızlı tren hattı,uyumsuz,,uyumsuz,test,uzak
+images/0134.jpg,A carved stone bench with a round emblem in a park,en,Memorials,uygun,,uygun,dev,ayrintili
+images/0135.jpg,,tr,,eksik,,eksik,dev,alt_yok
+images/0136.jpg,Denizden bir kare,tr,Vapur seferleri,yetersiz,,yetersiz,dev,kapsayici
+images/0137.jpg,Çekiciyle taşınan beyaz ambulans,tr,Trafik haberleri,uygun,,uygun,test,kisa
+images/0138.jpg,İnce belli bardakta demli çay ve yanında kesme şeker,tr,Kafe menüsü,uyumsuz,,uyumsuz,dev,yakin
+images/0139.jpg,People at work,en,Handicrafts,yetersiz,,yetersiz,test,kapsayici
+images/0140.jpg,"İki güneş paneliyle beslenen, direğe takılı güvenlik kamerası",tr,Akıllı şehir uygulamaları,uygun,,uygun,dev,ayrintili
+images/0141.jpg,A brown puppy lying on a garden lawn,en,Our pets,uyumsuz,,uyumsuz,test,yakin
+images/0142.jpg,A potter shaping a clay bowl on a spinning wheel,en,Live music,uyumsuz,,uyumsuz,dev,yakin
+images/0143.jpg,Fırından yeni çıkmış ekmekler,tr,Seyir terası,uyumsuz,,uyumsuz,test,uzak
+images/0144.jpg,,en,,eksik,,eksik,dev,alt_yok
+images/0145.jpg,foto_son2.jpg,tr,Yazarlık atölyesi,yetersiz,,yetersiz,test,genel_ifade
+images/0146.jpg,Oyun,tr,Kulüpler,yetersiz,,yetersiz,test,kapsayici
+images/0147.jpg,A bowl of vegetable soup on a wooden table,en,City transport,uyumsuz,,uyumsuz,test,uzak
+images/0148.jpg,Çiçek,tr,Bahçemizden,yetersiz,,yetersiz,dev,kapsayici
+images/0149.jpg,Tabela,tr,Yol çalışmaları,yetersiz,,yetersiz,test,kapsayici
+images/0150.jpg,Kar altında kalmış bir köy evi,tr,Müzik atölyesi,uyumsuz,,uyumsuz,dev,uzak
+images/0151.jpg,Bitki,tr,Doğa rehberi,yetersiz,,yetersiz,test,kapsayici
+images/0152.jpg,An older woman and a little girl weaving a red patterned carpet on a loom,en,Handicrafts,uygun,,uygun,test,ayrintili
+images/0153.jpg,Bir an,tr,Etkinlik günlüğü,yetersiz,,yetersiz,dev,kapsayici
+images/0154.jpg,Alttan görünen basketbol potası,tr,Spor tesisleri,uygun,,uygun,dev,kisa
+images/0155.jpg,,tr,,eksik,,eksik,test,alt_yok
+images/0156.jpg,Karlı dağın eteğindeki kıyı kasabasının durgun suya yansıması,tr,Kış rotaları,uygun,,uygun,dev,ayrintili
+images/0157.jpg,"Yaya ve bisiklet için yeşil yanan, geri sayımlı trafik lambası",tr,Ulaşım duyuruları,uygun,,uygun,test,ayrintili
+images/0158.jpg,Saksı bitkilerinin önünde açık bir dizüstü bilgisayar ve bir bardak çay,tr,Uzaktan çalışma,uygun,,uygun,dev,ayrintili
+images/0159.jpg,Mountain lake surrounded by pine forest with a snow-capped peak behind,en,National park trails,uygun,,uygun,dev,ayrintili
+images/0160.jpg,,tr,,eksik,,eksik,dev,alt_yok
+images/0161.jpg,A small glass of coffee on a café table facing a parking lot,en,Roadside break,uygun,,uygun,test,ayrintili
+images/0162.jpg,,en,,eksik,,eksik,test,alt_yok
+images/0163.jpg,Siyah beyaz kum tepeleri,tr,Fotoğraf sergisi,uygun,,uygun,test,kisa
+images/0164.jpg,Raylarda ilerleyen bir yük treni,tr,Şehir turu,uyumsuz,,uyumsuz,dev,yakin
+images/0165.jpg,Pulları dizilmiş bir tavla tahtası,tr,Kulüpler,uyumsuz,,uyumsuz,dev,yakin
+images/0166.jpg,A herd of cows crossing a mountain road,en,Live music,uyumsuz,,uyumsuz,test,uzak
+images/0167.jpg,Günlük hayat,tr,Pazar gezisi,yetersiz,,yetersiz,test,kapsayici
+images/0168.jpg,Treylerlerin sağa dönmek için dönel kavşağı dolaşmasını isteyen sarı trafik levhası,tr,Trafik işaretleri,uygun,,uygun,dev,ayrintili

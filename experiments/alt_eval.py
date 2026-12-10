@@ -2,7 +2,8 @@
 
 Kullanım (konteynerde, ``yanki models download`` sonrasında):
 
-    python experiments/alt_eval.py                  # Set B/C + varsa Set A
+    python experiments/alt_eval.py                  # Set B/C + Set A geliştirme yarısı
+    python experiments/alt_eval.py --split test     # Set A ayrılmış yarısı (NFR-03 kabulü)
     python experiments/alt_eval.py --verbose        # sayfa ve satır ayrıntıları
     python experiments/alt_eval.py --grid           # Set A'da §8.3 aday ızgarası
     python experiments/alt_eval.py --grid --download  # adayların ağırlıklarını indir
@@ -16,10 +17,13 @@ arka uçla ölçülmez). Önbellek kapalıdır, böylece görsel başına süre
 bulgularının yakalanma oranı ve beklenmeyen kesin bulgular (yanlış alarm).
 Eşleme anahtarı ``(rule, check, selector)``; tanımlar ``keyboard_eval`` ile aynı.
 
-**Set A** (``fixtures/alt_text_labeled/labels.csv``, hazır olduğunda): biçim
-``fixtures/alt_text_labeled/README.md`` içindedir. İki etiketleyici arasında
-Cohen kappa, sınıf başına precision/recall/F1 ve makro F1 (NFR-03 hedefi ≥ 0,80).
-``--grid`` §8.3 adaylarını aynı eşiklerle karşılaştırır.
+**Set A** (``fixtures/alt_text_labeled/labels.csv``): biçim
+``fixtures/alt_text_labeled/README.md`` içindedir. İkinci etiketleyicinin
+doldurduğu satırlar üzerinden Cohen kappa, sınıf başına precision/recall/F1,
+makro F1 (NFR-03 hedefi ≥ 0,80) ve ``eksik`` hariç makro F1 (``eksik`` model
+kullanmadan, ``alt`` yokluğundan bulunur). Varsayılan ayrım ``dev``'dir; ``test``
+yarısı eşik ayarlamak ya da model seçmek için kullanılmaz. ``--grid`` §8.3
+adaylarını aynı eşiklerle geliştirme yarısında karşılaştırır.
 
 Eşikler kalibre edilmemiş başlangıç değerleridir; hedef tutmazsa sonuç
 gizlenmez, sapma raporlanır.
@@ -203,21 +207,52 @@ def prf(gold: list[str], pred: list[str]) -> dict[str, Any]:
         per[label] = {"precision": precision, "recall": recall, "f1": f1, "support": tp + fn}
     present = [lbl for lbl in LABELS if per[lbl]["support"]]
     macro = sum(per[lbl]["f1"] for lbl in present) / len(present) if present else 0.0
-    return {"per_class": per, "macro_f1": macro}
+    model = [lbl for lbl in present if lbl != "eksik"]
+    macro_model = sum(per[lbl]["f1"] for lbl in model) / len(model) if model else 0.0
+    return {"per_class": per, "macro_f1": macro, "macro_f1_model": macro_model}
 
 
-def load_set_a() -> list[dict[str, str]] | None:
-    path = SET_A / "labels.csv"
+def read_csv(path: Path) -> list[dict[str, str]]:
+    # utf-8-sig: elle düzenlenen ya da tarayıcıdan inen dosyada BOM olabilir.
+    with path.open(encoding="utf-8-sig", newline="") as fh:
+        return list(csv.DictReader(fh))
+
+
+def load_set_a(folder: Path = SET_A) -> list[dict[str, str]] | None:
+    path = folder / "labels.csv"
     if not path.is_file():
         return None
-    with path.open(encoding="utf-8", newline="") as fh:
-        rows = list(csv.DictReader(fh))
+    rows = read_csv(path)
+    # Kör etiketleme sayfasının çıktısı (image,label_b), varsa label_b'yi doldurur.
+    second = folder / "labels_b.csv"
+    if second.is_file():
+        given = {r["image"]: r["label_b"] for r in read_csv(second)}
+        unknown = set(given) - {r["image"] for r in rows}
+        bad_b = [v for v in given.values() if v and v not in LABELS]
+        if unknown or bad_b:
+            raise SystemExit(
+                f"labels_b.csv: bilinmeyen görsel {sorted(unknown)} ya da sınıf {bad_b}"
+            )
+        for r in rows:
+            r["label_b"] = given.get(r["image"]) or r.get("label_b", "")
     bad = [r for r in rows if r.get("label") not in LABELS]
     if bad:
         raise SystemExit(
             f"labels.csv: geçersiz 'label' değeri ({len(bad)} satır), izinli: {LABELS}"
         )
     return rows
+
+
+def agreement(rows: list[dict[str, str]]) -> tuple[float | None, int]:
+    """Yalnızca iki etiketi de dolu satırlar üzerinden Cohen kappa ve satır sayısı."""
+    both = [r for r in rows if r.get("label_a") and r.get("label_b")]
+    if not both:
+        return None, 0
+    return cohen_kappa([r["label_a"] for r in both], [r["label_b"] for r in both]), len(both)
+
+
+def select_split(rows: list[dict[str, str]], split: str) -> list[dict[str, str]]:
+    return rows if split == "all" else [r for r in rows if r.get("split") == split]
 
 
 def classify_rows(rows: list[dict[str, str]], config: YankiConfig) -> dict[str, Any]:
@@ -298,10 +333,15 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--verbose", "-v", action="store_true")
     parser.add_argument("--grid", action="store_true", help="Set A'da §8.3 aday ızgarası.")
+    parser.add_argument(
+        "--split", choices=("dev", "test", "all"), default="dev", help="Set A ayrımı."
+    )
     parser.add_argument("--download", action="store_true", help="Eksik aday ağırlıklarını indir.")
     parser.add_argument("--skip-bc", action="store_true", help="Set B/C ölçümünü atla.")
     parser.add_argument("--json", type=Path, help="Sonuçları JSON olarak yaz.")
     args = parser.parse_args()
+    if args.grid and args.split != "dev":
+        parser.error("--grid yalnızca --split dev ile çalışır (test yarısıyla model seçilmez).")
 
     config = real_config()
     try:
@@ -354,10 +394,14 @@ def main() -> int:
         print("\nSet A yok (fixtures/alt_text_labeled/labels.csv): NFR-03 ölçülemedi.")
         out["set_a"] = None
     else:
-        kappa = cohen_kappa([r["label_a"] for r in rows], [r["label_b"] for r in rows])
-        print(f"\nSet A: {len(rows)} satır, etiketleyiciler arası Cohen kappa = {kappa:.3f}")
+        kappa, kappa_n = agreement(rows)
+        text = "bekliyor (label_b boş)" if kappa is None else f"{kappa:.3f} ({kappa_n} satır)"
+        total = len(rows)
+        rows = select_split(rows, args.split)
+        print(f"\nSet A: {total} satır; ayrım '{args.split}' = {len(rows)} satır")
+        print(f"Etiketleyiciler arası Cohen kappa: {text}")
         candidates = grid() if args.grid else [("varsayılan", {})]
-        out["set_a"] = {"kappa": kappa, "candidates": {}}
+        out["set_a"] = {"kappa": kappa, "kappa_n": kappa_n, "split": args.split, "candidates": {}}
         for name, overrides in candidates:
             cfg = real_config({**overrides, "allow_download": args.download})
             try:
@@ -369,6 +413,7 @@ def main() -> int:
             spi = res["seconds_per_image"]
             print(
                 f"  {name}: makro F1 = {res['macro_f1']:.3f} (hedef ≥ {F1_TARGET}), "
+                f"eksik hariç = {res['macro_f1_model']:.3f}, "
                 f"analiz edilemedi = {res['failed']}, sn/görsel = {spi}"
             )
             if args.verbose:

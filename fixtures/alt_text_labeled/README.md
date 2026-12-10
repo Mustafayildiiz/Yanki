@@ -1,28 +1,63 @@
 # Set A: etiketli alt metin seti (SRS §8.1)
 
-Bu klasör henüz boş. Set A hazır olduğunda buraya konur. Model seçimi (SRS §8.3) ve NFR-03 ölçümü (makro F1 ≥ 0,80) bu setle yapılır:
+168 görsel ve alt metin çifti. Model seçimi (SRS §8.3) ve NFR-03 ölçümü (makro F1 ≥ 0,80) bu setle yapılır:
 
 ```bash
-docker compose run --rm yanki python experiments/alt_eval.py --skip-bc --verbose
-docker compose run --rm yanki python experiments/alt_eval.py --skip-bc --grid --download
+docker compose run --rm yanki python experiments/alt_eval.py --skip-bc --verbose          # geliştirme yarısı
+docker compose run --rm yanki python experiments/alt_eval.py --skip-bc --split test       # ayrılmış yarı
+docker compose run --rm yanki python experiments/alt_eval.py --skip-bc --grid --download  # §8.3 adayları
 ```
+
+## Nasıl üretildi (sınırları okunmadan sonuç aktarılmamalı)
+
+SRS §8.1 iki kişinin bağımsız etiketlemesini ister. Bu set **öyle üretilmedi**:
+
+- **Etiketler yapıma göredir.** Her görsele sınıf, sabit tohumla rastgele atandı; alt metin sonra o sınıfa uyacak biçimde yazıldı. Metinleri ve `label_a` sütununu bir yapay zeka asistanı (Claude) yazdı (kullanıcı kararı, 2026-12-10).
+- **İkinci etiketleyici yalnızca bir alt kümeye bakar** (60 satır, aşağıda). Bu yüzden kappa, iki insanın uyuşması değil, bir insanın yapım etiketiyle uyuşmasıdır; **vekil ölçüm** olarak raporlanır. `eksik` satırları alt kümede yoktur.
+- Alt metinler gerçek sitelerden toplanmadı. Gerçek hataların dağılımı ve zorluğu farklı olabilir; bu setteki F1, Set D'deki başarıyı kanıtlamaz.
+- Metinleri yazan, modülün bilinen zayıflıklarını (tek kelimelik genel ifadeler, çeviri hataları) biliyordu. Set bu örnekleri ne dışladı ne de onlara göre ayarlandı; ama bileşim (aşağıda) F1'i doğrudan etkiler.
+- Görsellerin çoğu tek ve belirgin özneli fotoğraflardır. Grafik, logo, simge, bağlantı görseli ve metin ağırlıklı görsel neredeyse yoktur.
+
+## Bileşim
+
+| Sınıf | Satır | Alt tür (`variant`) |
+| --- | --- | --- |
+| uygun | 48 | `ayrintili` 39, `kisa` 9 |
+| yetersiz | 48 | `kapsayici` 38 (ilgili ama genel), `genel_ifade` 10 (dosya adı, "resim", "photo") |
+| uyumsuz | 48 | `yakin` 29 (yakın konu, yanlış özne), `uzak` 19 |
+| eksik | 24 | `alt_yok` |
+
+Her sınıf yarı yarıya `dev` ve `test` olarak ayrılmıştır (84 + 84). Sayfa dili 126 satırda `tr`, 42 satırda `en`'dir.
+
+**`test` yarısı eşik ayarlamak ya da model seçmek için kullanılmaz.** Kalibrasyon ve §8.3 karşılaştırması `dev` üzerinde yapılır; NFR-03 kabulü `test` üzerinde raporlanır.
+
+## İkinci etiketleyici için
+
+1. `blind/index.html` dosyasını tarayıcıda açın. `labels.csv` dosyasına **bakmayın** (cevaplar orada).
+2. 60 sorunun her birine bir sınıf seçin. Seçimler tarayıcıda saklanır; ara verebilirsiniz.
+3. "Cevapları indir" ile inen `labels_b.csv` dosyasını bu klasöre (`labels.csv`'nin yanına) koyun.
+4. `alt_eval.py` kappa'yı yalnızca bu 60 satır üzerinden hesaplar. Dosya yoksa kappa "bekliyor" yazılır.
+
+Uyuşmazlık olan satırlar danışmanla görüşülüp `label` sütununda uzlaşılan değer yazılır; `label_a` ve `labels_b.csv` değiştirilmez.
 
 ## Biçim
 
-- Görseller bu klasörün altında durur (ör. `images/0001.jpg`). Desteklenen biçimler JPEG, PNG, GIF, WebP ve BMP'dir.
-- Etiketler `labels.csv` dosyasındadır. Dosya UTF-8 kodlu, başlık satırlı ve virgülle ayrılmıştır.
+- Görseller `images/` altındadır (JPEG, en fazla 512 piksel).
+- `labels.csv` UTF-8 kodlu, başlık satırlı ve virgülle ayrılmıştır.
 
 | Sütun | Açıklama |
 | --- | --- |
 | `image` | Bu klasöre göre görsel yolu |
 | `alt` | Değerlendirilen alt metin. **Boş bırakılırsa** "alt özniteliği yok" sayılır; beklenen sınıf `eksik` olur. |
-| `page_lang` | Sayfanın dili (`tr`, `en` …). Boşsa `tr` sayılır. |
-| `context` | Görselin sayfadaki bağlamı (başlık ya da çevreleyen metin). Şimdilik yalnızca kayıt içindir. |
-| `label_a` | Birinci etiketleyicinin sınıfı |
-| `label_b` | İkinci etiketleyicinin sınıfı |
+| `page_lang` | Sayfanın dili (`tr`, `en`). Boşsa `tr` sayılır. |
+| `context` | Görselin sayfadaki bağlamı (başlık). Şimdilik yalnızca kayıt içindir. |
+| `label_a` | Yapım etiketi |
+| `label_b` | İkinci etiketleyicinin sınıfı (boş bırakılır; `labels_b.csv` kullanılır) |
 | `label` | Uzlaşılmış son sınıf; ölçümde bu kullanılır |
+| `split` | `dev` ya da `test` |
+| `variant` | Satırın nasıl kurulduğu (hata çözümlemesi için) |
 
-Sınıflar `uygun`, `yetersiz`, `uyumsuz` ve `eksik` değerlerinden biridir (ALT-06). Etiketleyiciler arası uyuşma Cohen kappa ile raporlanır (`label_a` ve `label_b`).
+Sınıflar `uygun`, `yetersiz`, `uyumsuz` ve `eksik` değerlerinden biridir (ALT-06).
 
 ## Sınıf tanımları (varsayım, danışmanla doğrulanmalı)
 
@@ -30,11 +65,11 @@ SRS sınıfları tanımlamıyor. `fixtures/` beklentileri ve etiketleme için ş
 
 - **uygun:** Alt metin görselin içeriğini ya da sayfadaki işlevini aktarıyor. Bağlantılı logoda "X ana sayfa" uygundur.
 - **yetersiz:** Alt metin görselle ilgili ama içeriği ya da işlevi aktarmayacak kadar genel ("Hayvanlar", "Bina"). Dosya adı ve genel ifadeler ("resim", "image1.png") de bu sınıftadır.
-- **uyumsuz:** Alt metin görselle anlamca ilgisiz (köpek fotoğrafına "kırmızı spor araba").
+- **uyumsuz:** Alt metin görselle anlamca ilgisiz (köpek fotoğrafına "kırmızı spor araba") ya da ana özneyi yanlış söylüyor. Konu yakın olsa da (kedi yerine köpek) uyumsuzdur.
 - **eksik:** Bilgi verici görselin alt metni ve erişilebilir adı yok.
 
 Dekoratif görseller (`alt=""`) Set A'ya konmaz (ALT-02).
 
 ## Lisans
 
-Görsellerin kaynağı ve lisansı ayrı bir `SOURCES.md` dosyasında belgelenmelidir. Yalnızca lisansı izin veren görseller kullanılır.
+Görseller Wikimedia Commons'tandır (CC0 ya da kamu malı). Kaynak, yazar, lisans ve içerik karması [SOURCES.md](SOURCES.md) içindedir.

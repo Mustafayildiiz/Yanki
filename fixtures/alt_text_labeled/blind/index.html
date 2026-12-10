@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Yankı Set A: kör etiketleme</title>
+<style>
+body{font:1.05rem/1.5 system-ui,sans-serif;max-width:40rem;margin:auto;padding:1rem;color:#111;background:#fff}
+img{max-width:100%;height:auto}
+fieldset{margin:1.5rem 0;padding:1rem;border:2px solid #444}
+label{display:inline-block;margin-right:1.5rem;padding:.5rem 0}
+.alt q{font-weight:700}
+.bar{position:sticky;bottom:0;background:#fff;border-top:2px solid #444;padding:.75rem 0}
+button{font:inherit;padding:.6rem 1.2rem}
+:focus-visible{outline:3px solid #0645ad;outline-offset:2px}
+</style>
+</head>
+<body>
+<main>
+<h1>Set A: kör etiketleme</h1>
+<p>Her soruda görsele ve altındaki alt metne bakıp bir sınıf seçin. Başka dosyaya
+(özellikle <code>labels.csv</code>) bakmayın ve kimseye danışmayın.</p>
+<ul>
+<li><strong>uygun:</strong> Alt metin görselin içeriğini ya da sayfadaki işlevini aktarıyor.
+Kısa olması tek başına sorun değildir.</li>
+<li><strong>yetersiz:</strong> Alt metin yanlış değil ama içeriği aktaramayacak kadar genel
+(“Hayvanlar”, “Bina”) ya da bir dosya adı veya “resim” gibi boş bir ifade.</li>
+<li><strong>uyumsuz:</strong> Alt metin görseldeki ana özneyi yanlış söylüyor. Konu yakın
+olsa da (kedi yerine köpek) uyumsuzdur.</li>
+</ul>
+<form>
+<fieldset data-image="images/0118.jpg"><legend>Soru 1 / 60</legend>
+<img src="../images/0118.jpg" alt="Soru 1 için etiketlenecek görsel">
+<p>Sayfa başlığı: <span lang="tr">Spor tarihi</span></p>
+<p class="alt">Alt metin: <q lang="tr">Şapkalı kalabalığın saha kenarından maç izlediği eski siyah beyaz fotoğraf</q></p>
+<label><input type="radio" name="q1" value="uygun"> uygun</label><label><input type="radio" name="q1" value="yetersiz"> yetersiz</label><label><input type="radio" name="q1" value="uyumsuz"> uyumsuz</label></fieldset>
+<fieldset data-image="images/0081.jpg"><legend>Soru 2 / 60</legend>
+<img src="../images/0081.jpg" alt="Soru 2 için etiketlenecek görsel">
+<p>Sayfa başlığı: <span lang="tr">Yenilenebilir enerji</span></p>
+<p class="alt">Alt metin: <q lang="tr">Tarlada sıralanmış cam seralar</q></p>
+<label><input type="radio" name="q2" value="uygun"> uygun</label><label><input type="radio" name="q2" value="yetersiz"> yetersiz</label><label><input type="radio" name="q2" value="uyumsuz"> uyumsuz</label></fieldset>
+<fieldset data-image="images/0145.jpg"><legend>Soru 3 / 60</legend>
+<img src="../images/0145.jpg" alt="Soru 3 için etiketlenecek görsel">
+<p>Sayfa başlığı: <span lang="tr">Yazarlık atölyesi</span></p>
+<p class="alt">Alt metin: <q lang="tr">foto_son2.jpg</q></p>
+<label><input type="radio" name="q3" value="uygun"> uygun</label><label><input type="radio" name="q3" value="yetersiz"> yetersiz</label><label><input type="radio" name="q3" value="uyumsuz"> uyumsuz</label></fieldset>
+<fieldset data-image="images/0117.jpg"><legend>Soru 4 / 60</legend>
+<img src="../images/0117.jpg" alt="Soru 4 için etiketlenecek görsel">
+<p>Sayfa başlığı: <span lang="tr">Sağlık hizmetleri</span></p>
+<p class="alt">Alt metin: <q lang="tr">Sepette taze toplanmış elmalar</q></p>
+<label><input type="radio" name="q4" value="uygun"> uygun</label><label><input type="radio" name="q4" value="yetersiz"> yetersiz</label><label><input type="radio" name="q4" value="uyumsuz"> uyumsuz</label></fieldset>
+<fieldset data-image="images/0057.jpg"><legend>Soru 5 / 60</legend>
+<img src="../images/0057.jpg" alt="Soru 5 için etiketlenecek görsel">
+<p>Sayfa başlığı: <span lang="en">Astronomy club</span></p>
+<p class="alt">Alt metin: <q lang="en">Our facility</q></p>
+<label><input type="radio" name="q5" value="uygun"> uygun</label><label><input type="radio" name="q5" value="yetersiz"> yetersiz</label><label><input type="radio" name="q5" value="uyumsuz"> uyumsuz</label></fieldset>
+<fieldset data-image="images/0165.jpg"><legend>Soru 6 / 60</legend>
+<img src="../images/0165.jpg" alt="Soru 6 için etiketlenecek görsel">
+<p>Sayfa başlığı: <span lang="tr">Kulüpler</span></p>
+<p class="alt">Alt metin: <q lang="tr">Pulları dizilmiş bir tavla tahtası</q></p>
+<label><input type="radio" name="q6" value="uygun"> uygun</label><label><input type="radio" name="q6" value="yetersiz"> yetersiz</label><label><input type="radio" name="q6" value="uyumsuz"> uyumsuz</label></fieldset>
+<fieldset data-image="images/0046.jpg"><legend>Soru 7 / 60</legend>
+<img src="../images/0046.jpg" alt="Soru 7 için etiketlenecek görsel">
+<p>Sayfa başlığı: <span lang="tr">Müze koleksiyonu</span></p>
+<p class="alt">Alt metin: <q lang="tr">Elinde yay tutarak köpeğiyle koşan bir avcıyı gösteren bronz heykel</q></p>
+<label><input type="radio" name="q7" value="uygun"> uygun</label><label><input type="radio" name="q7" value="yetersiz"> yetersiz</label><label><input type="radio" name="q7" value="uyumsuz"> uyumsuz</label></fieldset>
+<fieldset data-image="images/0087.jpg"><legend>Soru 8 / 60</legend>
+<img src="../images/0087.jpg" alt="Soru 8 için etiketlenecek görsel">
+<p>Sayfa başlığı: <span lang="en">Dining</span></p>
+<p class="alt">Alt metin: <q lang="en">A snowy mountain peak above the clouds</q></p>
+<label><input type="radio" name="q8" value="uygun"> uygun</label><label><input type="radio" name="q8" value="yetersiz"> yetersiz</label><label><input type="radio" name="q8" value="uyumsuz"> uyumsuz</label></fieldset>
+<fieldset data-image="images/0059.jpg"><legend>Soru 9 / 60</legend>
+<img src="../images/0059.jpg" alt="Soru 9 için etiketlenecek görsel">
+<p>Sayfa başlığı: <span lang="tr">Semt pazarı</span></p>
+<p class="alt">Alt metin: <q lang="tr">Yiyecekler</q></p>
+<label><input type="radio" name="q9" value="uygun"> uygun</label><label><input type="radio" name="q9" value="yetersiz"> yetersiz</label><label><input type="radio" name="q9" value="uyumsuz"> uyumsuz</label></fieldset>
+<fieldset data-image="images/0086.jpg"><legend>Soru 10 / 60</legend>
+<img src="../images/0086.jpg" alt="Soru 10 için etiketlenecek görsel">
+<p>Sayfa başlığı: <span lang="tr">İtfaiye müzesi</span></p>
+<p class="alt">Alt metin: <q lang="tr">Müzede sergilenen yeşil bir askeri tank</q></p>
+<label><input type="radio" name="q10" value="uygun"> uygun</label><label><input type="radio" name="q10" value="yetersiz"> yetersiz</label><label><input type="radio" name="q10" value="uyumsuz"> uyumsuz</label></fieldset>
+<fieldset data-image="images/0053.jpg"><legend>Soru 11 / 60</legend>
+<img src="../images/0053.jpg" alt="Soru 11 için etiketlenecek görsel">
+<p>Sayfa başlığı: <span lang="en">Neighbourhood sports</span></p>
+<p class="alt">Alt metin: <q lang="en">An outdoor half court with a single basketball hoop beside a tree-lined lane</q></p>
+<label><input type="radio" name="q11" value="uygun"> uygun</label><label><input type="radio" name="q11" value="yetersiz"> yetersiz</label><label><input type="radio" name="q11" value="uyumsuz"> uyumsuz</label></fieldset>
+<fieldset data-image="images/0076.jpg"><legend>Soru 12 / 60</legend>
+<img src="../images/0076.jpg" alt="Soru 12 için etiketlenecek görsel">
+<p>Sayfa başlığı: <span lang="tr">Parklarımız</span></p>
+<p class="alt">Alt metin: <q lang="tr">Sonbahar yapraklarıyla kaplı parkta yol kenarında boş bir bank</q></p>
+<label><input type="radio" name="q12" value="uygun"> uygun</label><label><input type="radio" name="q12" value="yetersiz"> yetersiz</label><label><input type="radio" name="q12" value="uyumsuz"> uyumsuz</label></fieldset>
+<fieldset data-image="images/0014.jpg"><legend>Soru 13 / 60</legend>
+<img src="../images/0014.jpg" alt="Soru 13 için etiketlenecek görsel">
+<p>Sayfa başlığı: <span lang="en">Our countryside</span></p>
+<p class="alt">Alt metin: <q lang="en">photo</q></p>
+<label><input type="radio" name="q13" value="uygun"> uygun</label><label><input type="radio" name="q13" value="yetersiz"> yetersiz</label><label><input type="radio" name="q13" value="uyumsuz"> uyumsuz</label></fieldset>
+<fieldset data-image="images/0128.jpg"><legend>Soru 14 / 60</legend>
+<img src="../images/0128.jpg" alt="Soru 14 için etiketlenecek görsel">
+<p>Sayfa başlığı: <span lang="tr">Kütüphanemizden</span></p>
+<p class="alt">Alt metin: <q lang="tr">İç mekan</q></p>
+<label><input type="radio" name="q14" value="uygun"> uygun</label><label><input type="radio" name="q14" value="yetersiz"> yetersiz</label><label><input type="radio" name="q14" value="uyumsuz"> uyumsuz</label></fieldset>
+<fieldset data-image="images/0025.jpg"><legend>Soru 15 / 60</legend>
+<img src="../images/0025.jpg" alt="Soru 15 için etiketlenecek görsel">
+<p>Sayfa başlığı: <span lang="tr">Tarım arazileri</span></p>
+<p class="alt">Alt metin: <q lang="tr">Orman kıyısındaki tarlada kıvrılan tekerlek izleri</q></p>
+<label><input type="radio" name="q15" value="uygun"> uygun</label><label><input type="radio" name="q15" value="yetersiz"> yetersiz</label><label><input type="radio" name="q15" value="uyumsuz"> uyumsuz</label></fieldset>
+<fieldset data-image="images/0099.jpg"><legend>Soru 16 / 60</legend>
+<img src="../images/0099.jpg" alt="Soru 16 için etiketlenecek görsel">
+<p>Sayfa başlığı: <span lang="tr">Tarihi yapılar</span></p>
+<p class="alt">Alt metin: <q lang="tr">Deniz kıyısında beyaz bir deniz feneri</q></p>
+<label><input type="radio" name="q16" value="uygun"> uygun</label><label><input type="radio" name="q16" value="yetersiz"> yetersiz</label><label><input type="radio" name="q16" value="uyumsuz"> uyumsuz</label></fieldset>
+<fieldset data-image="images/0112.jpg"><legend>Soru 17 / 60</legend>
+<img src="../images/0112.jpg" alt="Soru 17 için etiketlenecek görsel">
+<p>Sayfa başlığı: <span lang="tr">Kütüphanemizden</span></p>
+<p class="alt">Alt metin: <q lang="tr">Kütüphanede dolu raflar ve yanında önerilen kitaplar standı</q></p>
+<label><input type="radio" name="q17" value="uygun"> uygun</label><label><input type="radio" name="q17" value="yetersiz"> yetersiz</label><label><input type="radio" name="q17" value="uyumsuz"> uyumsuz</label></fieldset>
+<fieldset data-image="images/0151.jpg"><legend>Soru 18 / 60</legend>
+<img src="../images/0151.jpg" alt="Soru 18 için etiketlenecek görsel">
+<p>Sayfa başlığı: <span lang="tr">Doğa rehberi</span></p>
+<p class="alt">Alt metin: <q lang="tr">Bitki</q></p>
+<label><input type="radio" name="q18" value="uygun"> uygun</label><label><input type="radio" name="q18" value="yetersiz"> yetersiz</label><label><input type="radio" name="q18" value="uyumsuz"> uyumsuz</label></fieldset>
+<fieldset data-image="images/0143.jpg"><legend>Soru 19 / 60</legend>
+<img src="../images/0143.jpg" alt="Soru 19 için etiketlenecek görsel">
+<p>Sayfa başlığı: <span lang="tr">Seyir terası</span></p>
+<p class="alt">Alt metin: <q lang="tr">Fırından yeni çıkmış ekmekler</q></p>
+<label><input type="radio" name="q19" value="uygun"> uygun</label><label><input type="radio" name="q19" value="yetersiz"> yetersiz</label><label><input type="radio" name="q19" value="uyumsuz"> uyumsuz</label></fieldset>
+<fieldset data-image="images/0033.jpg"><legend>Soru 20 / 60</legend>
+<img src="../images/0033.jpg" alt="Soru 20 için etiketlenecek görsel">
+<p>Sayfa başlığı: <span lang="tr">Baskı koleksiyonu</span></p>
+<p class="alt">Alt metin: <q lang="tr">Koşu bandında egzersiz yapan bir sporcu</q></p>
+<label><input type="radio" name="q20" value="uygun"> uygun</label><label><input type="radio" name="q20" value="yetersiz"> yetersiz</label><label><input type="radio" name="q20" value="uyumsuz"> uyumsuz</label></fieldset>
+<fieldset data-image="images/0088.jpg"><legend>Soru 21 / 60</legend>
+<img src="../images/0088.jpg" alt="Soru 21 için etiketlenecek görsel">
+<p>Sayfa başlığı: <span lang="tr">Doğa rehberi</span></p>
+<p class="alt">Alt metin: <q lang="tr">resim</q></p>
+<label><input type="radio" name="q21" value="uygun"> uygun</label><label><input type="radio" name="q21" value="yetersiz"> yetersiz</label><label><input type="radio" name="q21" value="uyumsuz"> uyumsuz</label></fieldset>
+<fieldset data-image="images/0159.jpg"><legend>Soru 22 / 60</legend>
+<img src="../images/0159.jpg" alt="Soru 22 için etiketlenecek görsel">
+<p>Sayfa başlığı: <span lang="en">National park trails</span></p>
+<p class="alt">Alt metin: <q lang="en">Mountain lake surrounded by pine forest with a snow-capped peak behind</q></p>
+<label><input type="radio" name="q22" value="uygun"> uygun</label><label><input type="radio" name="q22" value="yetersiz"> yetersiz</label><label><input type="radio" name="q22" value="uyumsuz"> uyumsuz</label></fieldset>
+<fieldset data-image="images/0166.jpg"><legend>Soru 23 / 60</legend>
+<img src="../images/0166.jpg" alt="Soru 23 için etiketlenecek görsel">
+<p>Sayfa başlığı: <span lang="en">Live music</span></p>
+<p class="alt">Alt metin: <q lang="en">A herd of cows crossing a mountain road</q></p>
+<label><input type="radio" name="q23" value="uygun"> uygun</label><label><input type="radio" name="q23" value="yetersiz"> yetersiz</label><label><input type="radio" name="q23" value="uyumsuz"> uyumsuz</label></fieldset>
+<fieldset data-image="images/0036.jpg"><legend>Soru 24 / 60</legend>
+<img src="../images/0036.jpg" alt="Soru 24 için etiketlenecek görsel">
+<p>Sayfa başlığı: <span lang="tr">Sanat tarihi</span></p>
+<p class="alt">Alt metin: <q lang="tr">image1.png</q></p>
+<label><input type="radio" name="q24" value="uygun"> uygun</label><label><input type="radio" name="q24" value="yetersiz"> yetersiz</label><label><input type="radio" name="q24" value="uyumsuz"> uyumsuz</label></fieldset>
+<fieldset data-image="images/0050.jpg"><legend>Soru 25 / 60</legend>
+<img src="../images/0050.jpg" alt="Soru 25 için etiketlenecek görsel">
+<p>Sayfa başlığı: <span lang="tr">Kıyı gezisi</span></p>
+<p class="alt">Alt metin: <q lang="tr">Deniz</q></p>
+<label><input type="radio" name="q25" value="uygun"> uygun</label><label><input type="radio" name="q25" value="yetersiz"> yetersiz</label><label><input type="radio" name="q25" value="uyumsuz"> uyumsuz</label></fieldset>
+<fieldset data-image="images/0130.jpg"><legend>Soru 26 / 60</legend>
+<img src="../images/0130.jpg" alt="Soru 26 için etiketlenecek görsel">
+<p>Sayfa başlığı: <span lang="en">Astronomy club</span></p>
+<p class="alt">Alt metin: <q lang="en">Equipment</q></p>
+<label><input type="radio" name="q26" value="uygun"> uygun</label><label><input type="radio" name="q26" value="yetersiz"> yetersiz</label><label><input type="radio" name="q26" value="uyumsuz"> uyumsuz</label></fieldset>
+<fieldset data-image="images/0048.jpg"><legend>Soru 27 / 60</legend>
+<img src="../images/0048.jpg" alt="Soru 27 için etiketlenecek görsel">
+<p>Sayfa başlığı: <span lang="tr">Arkeoloji koleksiyonu</span></p>
+<p class="alt">Alt metin: <q lang="tr">Ortasında çukur olan, yassı ve yuvarlak eski bir ekmek</q></p>
+<label><input type="radio" name="q27" value="uygun"> uygun</label><label><input type="radio" name="q27" value="yetersiz"> yetersiz</label><label><input type="radio" name="q27" value="uyumsuz"> uyumsuz</label></fieldset>
+<fieldset data-image="images/0032.jpg"><legend>Soru 28 / 60</legend>
+<img src="../images/0032.jpg" alt="Soru 28 için etiketlenecek görsel">
+<p>Sayfa başlığı: <span lang="tr">Bahar şenliği</span></p>
+<p class="alt">Alt metin: <q lang="tr">Toplantı salonunda konuşma yapan bir yönetici</q></p>
+<label><input type="radio" name="q28" value="uygun"> uygun</label><label><input type="radio" name="q28" value="yetersiz"> yetersiz</label><label><input type="radio" name="q28" value="uyumsuz"> uyumsuz</label></fieldset>
+<fieldset data-image="images/0058.jpg"><legend>Soru 29 / 60</legend>
+<img src="../images/0058.jpg" alt="Soru 29 için etiketlenecek görsel">
+<p>Sayfa başlığı: <span lang="tr">Çiftlik hayatı</span></p>
+<p class="alt">Alt metin: <q lang="tr">Çayırda otlayan beyaz koyun sürüsü</q></p>
+<label><input type="radio" name="q29" value="uygun"> uygun</label><label><input type="radio" name="q29" value="yetersiz"> yetersiz</label><label><input type="radio" name="q29" value="uyumsuz"> uyumsuz</label></fieldset>
+<fieldset data-image="images/0051.jpg"><legend>Soru 30 / 60</legend>
+<img src="../images/0051.jpg" alt="Soru 30 için etiketlenecek görsel">
+<p>Sayfa başlığı: <span lang="tr">Şehir yürüyüşü</span></p>
+<p class="alt">Alt metin: <q lang="tr">Boş bir köy yolunda ilerleyen at arabası</q></p>
+<label><input type="radio" name="q30" value="uygun"> uygun</label><label><input type="radio" name="q30" value="yetersiz"> yetersiz</label><label><input type="radio" name="q30" value="uyumsuz"> uyumsuz</label></fieldset>
+<fieldset data-image="images/0055.jpg"><legend>Soru 31 / 60</legend>
+<img src="../images/0055.jpg" alt="Soru 31 için etiketlenecek görsel">
+<p>Sayfa başlığı: <span lang="tr">Antika köşesi</span></p>
+<p class="alt">Alt metin: <q lang="tr">Eşya</q></p>
+<label><input type="radio" name="q31" value="uygun"> uygun</label><label><input type="radio" name="q31" value="yetersiz"> yetersiz</label><label><input type="radio" name="q31" value="uyumsuz"> uyumsuz</label></fieldset>
+<fieldset data-image="images/0019.jpg"><legend>Soru 32 / 60</legend>
+<img src="../images/0019.jpg" alt="Soru 32 için etiketlenecek görsel">
+<p>Sayfa başlığı: <span lang="tr">Kafe menüsü</span></p>
+<p class="alt">Alt metin: <q lang="tr">Tabağında kaşık ve küçük kurabiyeyle bir fincan köpüklü sütlü kahve</q></p>
+<label><input type="radio" name="q32" value="uygun"> uygun</label><label><input type="radio" name="q32" value="yetersiz"> yetersiz</label><label><input type="radio" name="q32" value="uyumsuz"> uyumsuz</label></fieldset>
+<fieldset data-image="images/0157.jpg"><legend>Soru 33 / 60</legend>
+<img src="../images/0157.jpg" alt="Soru 33 için etiketlenecek görsel">
+<p>Sayfa başlığı: <span lang="tr">Ulaşım duyuruları</span></p>
+<p class="alt">Alt metin: <q lang="tr">Yaya ve bisiklet için yeşil yanan, geri sayımlı trafik lambası</q></p>
+<label><input type="radio" name="q33" value="uygun"> uygun</label><label><input type="radio" name="q33" value="yetersiz"> yetersiz</label><label><input type="radio" name="q33" value="uyumsuz"> uyumsuz</label></fieldset>
+<fieldset data-image="images/0009.jpg"><legend>Soru 34 / 60</legend>
+<img src="../images/0009.jpg" alt="Soru 34 için etiketlenecek görsel">
+<p>Sayfa başlığı: <span lang="tr">Belediye binası</span></p>
+<p class="alt">Alt metin: <q lang="tr">Akvaryumda yüzen renkli balıklar</q></p>
+<label><input type="radio" name="q34" value="uygun"> uygun</label><label><input type="radio" name="q34" value="yetersiz"> yetersiz</label><label><input type="radio" name="q34" value="uyumsuz"> uyumsuz</label></fieldset>
+<fieldset data-image="images/0147.jpg"><legend>Soru 35 / 60</legend>
+<img src="../images/0147.jpg" alt="Soru 35 için etiketlenecek görsel">
+<p>Sayfa başlığı: <span lang="en">City transport</span></p>
+<p class="alt">Alt metin: <q lang="en">A bowl of vegetable soup on a wooden table</q></p>
+<label><input type="radio" name="q35" value="uygun"> uygun</label><label><input type="radio" name="q35" value="yetersiz"> yetersiz</label><label><input type="radio" name="q35" value="uyumsuz"> uyumsuz</label></fieldset>
+<fieldset data-image="images/0124.jpg"><legend>Soru 36 / 60</legend>
+<img src="../images/0124.jpg" alt="Soru 36 için etiketlenecek görsel">
+<p>Sayfa başlığı: <span lang="en">Travel diary</span></p>
+<p class="alt">Alt metin: <q lang="en">Landscape view</q></p>
+<label><input type="radio" name="q36" value="uygun"> uygun</label><label><input type="radio" name="q36" value="yetersiz"> yetersiz</label><label><input type="radio" name="q36" value="uyumsuz"> uyumsuz</label></fieldset>
+<fieldset data-image="images/0038.jpg"><legend>Soru 37 / 60</legend>
+<img src="../images/0038.jpg" alt="Soru 37 için etiketlenecek görsel">
+<p>Sayfa başlığı: <span lang="tr">Yürüyüş rotaları</span></p>
+<p class="alt">Alt metin: <q lang="tr">Dalgaların vurduğu kumlu bir sahil</q></p>
+<label><input type="radio" name="q37" value="uygun"> uygun</label><label><input type="radio" name="q37" value="yetersiz"> yetersiz</label><label><input type="radio" name="q37" value="uyumsuz"> uyumsuz</label></fieldset>
+<fieldset data-image="images/0075.jpg"><legend>Soru 38 / 60</legend>
+<img src="../images/0075.jpg" alt="Soru 38 için etiketlenecek görsel">
+<p>Sayfa başlığı: <span lang="en">Street cats</span></p>
+<p class="alt">Alt metin: <q lang="en">A tabby and white cat curled up on a window ledge, looking at the camera</q></p>
+<label><input type="radio" name="q38" value="uygun"> uygun</label><label><input type="radio" name="q38" value="yetersiz"> yetersiz</label><label><input type="radio" name="q38" value="uyumsuz"> uyumsuz</label></fieldset>
+<fieldset data-image="images/0090.jpg"><legend>Soru 39 / 60</legend>
+<img src="../images/0090.jpg" alt="Soru 39 için etiketlenecek görsel">
+<p>Sayfa başlığı: <span lang="tr">Tarihi yapılar</span></p>
+<p class="alt">Alt metin: <q lang="tr">Gece ışıklandırılmış Gotik kilise kalıntısı</q></p>
+<label><input type="radio" name="q39" value="uygun"> uygun</label><label><input type="radio" name="q39" value="yetersiz"> yetersiz</label><label><input type="radio" name="q39" value="uyumsuz"> uyumsuz</label></fieldset>
+<fieldset data-image="images/0137.jpg"><legend>Soru 40 / 60</legend>
+<img src="../images/0137.jpg" alt="Soru 40 için etiketlenecek görsel">
+<p>Sayfa başlığı: <span lang="tr">Trafik haberleri</span></p>
+<p class="alt">Alt metin: <q lang="tr">Çekiciyle taşınan beyaz ambulans</q></p>
+<label><input type="radio" name="q40" value="uygun"> uygun</label><label><input type="radio" name="q40" value="yetersiz"> yetersiz</label><label><input type="radio" name="q40" value="uyumsuz"> uyumsuz</label></fieldset>
+<fieldset data-image="images/0047.jpg"><legend>Soru 41 / 60</legend>
+<img src="../images/0047.jpg" alt="Soru 41 için etiketlenecek görsel">
+<p>Sayfa başlığı: <span lang="en">Peaks of the region</span></p>
+<p class="alt">Alt metin: <q lang="en">A sailing boat crossing a calm bay</q></p>
+<label><input type="radio" name="q41" value="uygun"> uygun</label><label><input type="radio" name="q41" value="yetersiz"> yetersiz</label><label><input type="radio" name="q41" value="uyumsuz"> uyumsuz</label></fieldset>
+<fieldset data-image="images/0156.jpg"><legend>Soru 42 / 60</legend>
+<img src="../images/0156.jpg" alt="Soru 42 için etiketlenecek görsel">
+<p>Sayfa başlığı: <span lang="tr">Kış rotaları</span></p>
+<p class="alt">Alt metin: <q lang="tr">Karlı dağın eteğindeki kıyı kasabasının durgun suya yansıması</q></p>
+<label><input type="radio" name="q42" value="uygun"> uygun</label><label><input type="radio" name="q42" value="yetersiz"> yetersiz</label><label><input type="radio" name="q42" value="uyumsuz"> uyumsuz</label></fieldset>
+<fieldset data-image="images/0042.jpg"><legend>Soru 43 / 60</legend>
+<img src="../images/0042.jpg" alt="Soru 43 için etiketlenecek görsel">
+<p>Sayfa başlığı: <span lang="tr">Kış turizmi</span></p>
+<p class="alt">Alt metin: <q lang="tr">Mutfakta sebze doğrayan bir aşçı</q></p>
+<label><input type="radio" name="q43" value="uygun"> uygun</label><label><input type="radio" name="q43" value="yetersiz"> yetersiz</label><label><input type="radio" name="q43" value="uyumsuz"> uyumsuz</label></fieldset>
+<fieldset data-image="images/0006.jpg"><legend>Soru 44 / 60</legend>
+<img src="../images/0006.jpg" alt="Soru 44 için etiketlenecek görsel">
+<p>Sayfa başlığı: <span lang="tr">Çiftlik hayatı</span></p>
+<p class="alt">Alt metin: <q lang="tr">Hayvan</q></p>
+<label><input type="radio" name="q44" value="uygun"> uygun</label><label><input type="radio" name="q44" value="yetersiz"> yetersiz</label><label><input type="radio" name="q44" value="uyumsuz"> uyumsuz</label></fieldset>
+<fieldset data-image="images/0168.jpg"><legend>Soru 45 / 60</legend>
+<img src="../images/0168.jpg" alt="Soru 45 için etiketlenecek görsel">
+<p>Sayfa başlığı: <span lang="tr">Trafik işaretleri</span></p>
+<p class="alt">Alt metin: <q lang="tr">Treylerlerin sağa dönmek için dönel kavşağı dolaşmasını isteyen sarı trafik levhası</q></p>
+<label><input type="radio" name="q45" value="uygun"> uygun</label><label><input type="radio" name="q45" value="yetersiz"> yetersiz</label><label><input type="radio" name="q45" value="uyumsuz"> uyumsuz</label></fieldset>
+<fieldset data-image="images/0122.jpg"><legend>Soru 46 / 60</legend>
+<img src="../images/0122.jpg" alt="Soru 46 için etiketlenecek görsel">
+<p>Sayfa başlığı: <span lang="tr">Portre çalışmaları</span></p>
+<p class="alt">Alt metin: <q lang="tr">Bir kişi</q></p>
+<label><input type="radio" name="q46" value="uygun"> uygun</label><label><input type="radio" name="q46" value="yetersiz"> yetersiz</label><label><input type="radio" name="q46" value="uyumsuz"> uyumsuz</label></fieldset>
+<fieldset data-image="images/0108.jpg"><legend>Soru 47 / 60</legend>
+<img src="../images/0108.jpg" alt="Soru 47 için etiketlenecek görsel">
+<p>Sayfa başlığı: <span lang="en">Collection highlights</span></p>
+<p class="alt">Alt metin: <q lang="en">Watercolour of a woman in a red dress holding an umbrella</q></p>
+<label><input type="radio" name="q47" value="uygun"> uygun</label><label><input type="radio" name="q47" value="yetersiz"> yetersiz</label><label><input type="radio" name="q47" value="uyumsuz"> uyumsuz</label></fieldset>
+<fieldset data-image="images/0105.jpg"><legend>Soru 48 / 60</legend>
+<img src="../images/0105.jpg" alt="Soru 48 için etiketlenecek görsel">
+<p>Sayfa başlığı: <span lang="en">Recital evenings</span></p>
+<p class="alt">Alt metin: <q lang="en">A man typing a letter on an old typewriter</q></p>
+<label><input type="radio" name="q48" value="uygun"> uygun</label><label><input type="radio" name="q48" value="yetersiz"> yetersiz</label><label><input type="radio" name="q48" value="uyumsuz"> uyumsuz</label></fieldset>
+<fieldset data-image="images/0153.jpg"><legend>Soru 49 / 60</legend>
+<img src="../images/0153.jpg" alt="Soru 49 için etiketlenecek görsel">
+<p>Sayfa başlığı: <span lang="tr">Etkinlik günlüğü</span></p>
+<p class="alt">Alt metin: <q lang="tr">Bir an</q></p>
+<label><input type="radio" name="q49" value="uygun"> uygun</label><label><input type="radio" name="q49" value="yetersiz"> yetersiz</label><label><input type="radio" name="q49" value="uyumsuz"> uyumsuz</label></fieldset>
+<fieldset data-image="images/0136.jpg"><legend>Soru 50 / 60</legend>
+<img src="../images/0136.jpg" alt="Soru 50 için etiketlenecek görsel">
+<p>Sayfa başlığı: <span lang="tr">Vapur seferleri</span></p>
+<p class="alt">Alt metin: <q lang="tr">Denizden bir kare</q></p>
+<label><input type="radio" name="q50" value="uygun"> uygun</label><label><input type="radio" name="q50" value="yetersiz"> yetersiz</label><label><input type="radio" name="q50" value="uyumsuz"> uyumsuz</label></fieldset>
+<fieldset data-image="images/0142.jpg"><legend>Soru 51 / 60</legend>
+<img src="../images/0142.jpg" alt="Soru 51 için etiketlenecek görsel">
+<p>Sayfa başlığı: <span lang="en">Live music</span></p>
+<p class="alt">Alt metin: <q lang="en">A potter shaping a clay bowl on a spinning wheel</q></p>
+<label><input type="radio" name="q51" value="uygun"> uygun</label><label><input type="radio" name="q51" value="yetersiz"> yetersiz</label><label><input type="radio" name="q51" value="uyumsuz"> uyumsuz</label></fieldset>
+<fieldset data-image="images/0068.jpg"><legend>Soru 52 / 60</legend>
+<img src="../images/0068.jpg" alt="Soru 52 için etiketlenecek görsel">
+<p>Sayfa başlığı: <span lang="tr">Spor tarihi</span></p>
+<p class="alt">Alt metin: <q lang="tr">Eski bir fotoğraf</q></p>
+<label><input type="radio" name="q52" value="uygun"> uygun</label><label><input type="radio" name="q52" value="yetersiz"> yetersiz</label><label><input type="radio" name="q52" value="uyumsuz"> uyumsuz</label></fieldset>
+<fieldset data-image="images/0101.jpg"><legend>Soru 53 / 60</legend>
+<img src="../images/0101.jpg" alt="Soru 53 için etiketlenecek görsel">
+<p>Sayfa başlığı: <span lang="tr">Meydan çeşmeleri</span></p>
+<p class="alt">Alt metin: <q lang="tr">Armalı kabartmalarla süslü taş çeşme kaidesine sıçrayan sular</q></p>
+<label><input type="radio" name="q53" value="uygun"> uygun</label><label><input type="radio" name="q53" value="yetersiz"> yetersiz</label><label><input type="radio" name="q53" value="uyumsuz"> uyumsuz</label></fieldset>
+<fieldset data-image="images/0044.jpg"><legend>Soru 54 / 60</legend>
+<img src="../images/0044.jpg" alt="Soru 54 için etiketlenecek görsel">
+<p>Sayfa başlığı: <span lang="tr">Eğitim binası</span></p>
+<p class="alt">Alt metin: <q lang="tr">Beyaz yataklarıyla bir hastane koğuşu</q></p>
+<label><input type="radio" name="q54" value="uygun"> uygun</label><label><input type="radio" name="q54" value="yetersiz"> yetersiz</label><label><input type="radio" name="q54" value="uyumsuz"> uyumsuz</label></fieldset>
+<fieldset data-image="images/0017.jpg"><legend>Soru 55 / 60</legend>
+<img src="../images/0017.jpg" alt="Soru 55 için etiketlenecek görsel">
+<p>Sayfa başlığı: <span lang="tr">Havalimanı</span></p>
+<p class="alt">Alt metin: <q lang="tr">fotoğraf</q></p>
+<label><input type="radio" name="q55" value="uygun"> uygun</label><label><input type="radio" name="q55" value="yetersiz"> yetersiz</label><label><input type="radio" name="q55" value="uyumsuz"> uyumsuz</label></fieldset>
+<fieldset data-image="images/0113.jpg"><legend>Soru 56 / 60</legend>
+<img src="../images/0113.jpg" alt="Soru 56 için etiketlenecek görsel">
+<p>Sayfa başlığı: <span lang="tr">Eğitim programları</span></p>
+<p class="alt">Alt metin: <q lang="tr">İnsanlar</q></p>
+<label><input type="radio" name="q56" value="uygun"> uygun</label><label><input type="radio" name="q56" value="yetersiz"> yetersiz</label><label><input type="radio" name="q56" value="uyumsuz"> uyumsuz</label></fieldset>
+<fieldset data-image="images/0167.jpg"><legend>Soru 57 / 60</legend>
+<img src="../images/0167.jpg" alt="Soru 57 için etiketlenecek görsel">
+<p>Sayfa başlığı: <span lang="tr">Pazar gezisi</span></p>
+<p class="alt">Alt metin: <q lang="tr">Günlük hayat</q></p>
+<label><input type="radio" name="q57" value="uygun"> uygun</label><label><input type="radio" name="q57" value="yetersiz"> yetersiz</label><label><input type="radio" name="q57" value="uyumsuz"> uyumsuz</label></fieldset>
+<fieldset data-image="images/0069.jpg"><legend>Soru 58 / 60</legend>
+<img src="../images/0069.jpg" alt="Soru 58 için etiketlenecek görsel">
+<p>Sayfa başlığı: <span lang="tr">Menü</span></p>
+<p class="alt">Alt metin: <q lang="tr">Siyah tavada, bir dilimi kaldırılan pizza</q></p>
+<label><input type="radio" name="q58" value="uygun"> uygun</label><label><input type="radio" name="q58" value="yetersiz"> yetersiz</label><label><input type="radio" name="q58" value="uyumsuz"> uyumsuz</label></fieldset>
+<fieldset data-image="images/0127.jpg"><legend>Soru 59 / 60</legend>
+<img src="../images/0127.jpg" alt="Soru 59 için etiketlenecek görsel">
+<p>Sayfa başlığı: <span lang="tr">Tesisimiz</span></p>
+<p class="alt">Alt metin: <q lang="tr">Kemerli çelik çatıyla örtülü yüzme havuzu</q></p>
+<label><input type="radio" name="q59" value="uygun"> uygun</label><label><input type="radio" name="q59" value="yetersiz"> yetersiz</label><label><input type="radio" name="q59" value="uyumsuz"> uyumsuz</label></fieldset>
+<fieldset data-image="images/0161.jpg"><legend>Soru 60 / 60</legend>
+<img src="../images/0161.jpg" alt="Soru 60 için etiketlenecek görsel">
+<p>Sayfa başlığı: <span lang="en">Roadside break</span></p>
+<p class="alt">Alt metin: <q lang="en">A small glass of coffee on a café table facing a parking lot</q></p>
+<label><input type="radio" name="q60" value="uygun"> uygun</label><label><input type="radio" name="q60" value="yetersiz"> yetersiz</label><label><input type="radio" name="q60" value="uyumsuz"> uyumsuz</label></fieldset>
+</form>
+<div class="bar">
+<p id="status" role="status"></p>
+<button type="button" id="save">Cevapları indir (labels_b.csv)</button>
+</div>
+</main>
+<script>
+const KEY = "yanki-set-a-blind";
+const sets = [...document.querySelectorAll("fieldset")];
+const answers = JSON.parse(localStorage.getItem(KEY) || "{}");
+const status = document.getElementById("status");
+function show() {
+  status.textContent = Object.keys(answers).length + " / " + sets.length + " işaretlendi";
+}
+for (const f of sets) {
+  for (const input of f.querySelectorAll("input")) {
+    input.checked = answers[f.dataset.image] === input.value;
+    input.addEventListener("change", () => {
+      answers[f.dataset.image] = input.value;
+      localStorage.setItem(KEY, JSON.stringify(answers));
+      show();
+    });
+  }
+}
+document.getElementById("save").addEventListener("click", () => {
+  const lines = ["image,label_b"];
+  for (const f of sets) {
+    if (answers[f.dataset.image]) lines.push(f.dataset.image + "," + answers[f.dataset.image]);
+  }
+  const link = document.createElement("a");
+  link.href = URL.createObjectURL(new Blob([lines.join("\n") + "\n"], {type: "text/csv"}));
+  link.download = "labels_b.csv";
+  link.click();
+});
+show();
+</script>
+</body>
+</html>

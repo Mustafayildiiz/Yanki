@@ -98,3 +98,21 @@ Görseller Wikimedia Commons'tandır (CC0 ya da kamu malı). Kaynak, yazar, lisa
 ```bash
 docker compose run --rm yanki python experiments/alt_eval.py --skip-bc --grid --skip-captioner blip2-opt-2.7b --download --verbose --json reports/set_a_grid.json
 ```
+
+## Kabul ölçümü (`test` yarısı, 2026-12-10)
+
+`de3d0bf` commit'inde bir kez çalıştırıldı. Yapı ve geçme ölçütü koşudan önce `CLAUDE.md` içine yazıldı.
+
+```bash
+docker compose run --rm yanki python experiments/alt_eval.py --skip-bc --split test --verbose --json reports/set_a_test.json
+```
+
+| Sınıf | precision | recall | F1 | satır |
+| --- | --- | --- | --- | --- |
+| uygun | 0,81 | 0,92 | 0,86 | 24 |
+| yetersiz | 0,68 | 0,94 | 0,79 | 18 |
+| uyumsuz | 1,00 | 0,67 | 0,80 | 30 |
+| eksik | 1,00 | 1,00 | 1,00 | 12 |
+
+Makro F1 **0,863** (%95 aralık 0,79-0,93; `eksik` hariç 0,818). Aralık 84 satırın yeniden örneklenmesindendir; etiketleme yöntemindeki belirsizliği kapsamaz. Bu yarı artık kullanıldı; sonradan değiştirilen bir eşik ya da kural burada tarafsız ölçülemez.
+

@@ -11,7 +11,7 @@ Yankı bir web sayfasını kendisi açar ve üç alanda denetler: WCAG 2.2 kural
 > - **Klavye testi:** gerçek tuş basımlarıyla Tab gezisi, odak göstergesi, odak sırası, klavye tuzağı, tıklanabilir ama odaklanamaz öğeler, Enter/Boşluk, modal ve atla bağlantısı.
 > - **Alt metin analizi:** eksik ve genel ifadeli alt metinler, görsel–metin uyumu (BLIP, çeviri, E5, CLIP), belirsiz bağlantı adları, alt metin dili.
 >
-> Sonuç JSON rapor olarak yazılır; kanıt görüntüleri raporun yanındaki `evidence/` klasörüne konur. Alt metin eşikleri henüz **kalibre edilmemiş** başlangıç değerleridir; Set A geliştirme yarısında makro F1 0,73'tür ve 0,80 hedefi **henüz tutmuyor**. Puanlama, HTML/PDF rapor ve API **planlanan** tasarımdır. Gereksinimlerin tamamı [docs/SRS.md](docs/SRS.md) dosyasındadır.
+> Sonuç JSON rapor olarak yazılır; kanıt görüntüleri raporun yanındaki `evidence/` klasörüne konur. Alt metin sınıflandırması Set A'nın ayrılmış yarısında makro F1 0,86 verir (hedef ≥ 0,80). Bu set küçüktür (84 satır) ve metinleri ile etiketleri bir yapay zeka asistanı tarafından yapıma göre yazılmıştır; gerçek sitelerdeki başarıyı göstermez ([ayrıntı ve sınırlar](fixtures/alt_text_labeled/README.md)). CLIP eşiği ve E5 boyutu dışındaki eşikler henüz kalibre edilmemiştir. Puanlama, HTML/PDF rapor ve API **planlanan** tasarımdır. Gereksinimlerin tamamı [docs/SRS.md](docs/SRS.md) dosyasındadır.
 
 ---
 
@@ -337,7 +337,7 @@ compose.yaml         # geliştirme ortamı (mevcut)
 | --- | --- | --- | --- |
 | 0 | İskelet: repo, `pyproject.toml`, CI, `yanki scan` ile axe-core → JSON (Docker ortamı hazır) | TAR-01..05, KUR-01..03, RAP-01 (JSON), NFR-08/11/15 | ✅ Tamamlandı |
 | 1 | Klavye modülü ve Set B/C test sayfaları | KLV-01..10, NFR-04/05 | ✅ Tamamlandı |
-| 2 | Alt metin analizi ve model karşılaştırma deneyi | ALT-01..12, NFR-01/03/12/13 | 🔧 Kod tamam; NFR-03 tutmuyor, kalibrasyon ve model seçimi sürüyor |
+| 2 | Alt metin analizi ve model karşılaştırma deneyi | ALT-01..12, NFR-01/03/12/13 | ✅ Kod tamam; NFR-03 Set A'nın ayrılmış yarısında tutuyor (sınırlarıyla), PR bekliyor |
 | 3 | Puanlama, HTML/PDF rapor, CI eşikleri | PUA-01..05, RAP-01..06, CLI-01..04 | ⏳ Sıradaki |
 | 4 | REST API, SQLite, Streamlit demo | API-01..05, UI-01, UI-03..06 | Planlandı |
 | 5 | Toplu tarama, Lighthouse/WAVE karşılaştırması, CSV | KAR-01..05 | Planlandı |

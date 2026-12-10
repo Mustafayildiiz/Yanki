@@ -10,10 +10,14 @@ denetleyecek öğesi olmayan modülün puanı yoktur.
 
 from __future__ import annotations
 
+import asyncio
+from pathlib import Path
+
 import pytest
 from pydantic import ValidationError
 
-from yanki.config import ScoringConfig
+from yanki.config import ScoringConfig, YankiConfig
+from yanki.core.scan import run_scan
 from yanki.core.schema import (
     AltTextReport,
     Evidence,
@@ -227,3 +231,14 @@ def test_order_of_findings_does_not_change_the_score() -> None:
 def test_config_rejects_bad_weights(bad) -> None:
     with pytest.raises(ValidationError):
         ScoringConfig(**bad)
+
+
+@pytest.mark.browser
+def test_missing_alt_is_matched_on_a_real_page() -> None:
+    """axe seçicisi ile ALT-01 seçicisi aynı öğede eşleşmeli (çift sayım kararı)."""
+    page = Path(__file__).resolve().parents[1] / "fixtures" / "known_issues" / "alt_missing.html"
+    config = YankiConfig.model_validate({"keyboard": {"enabled": False}})
+    report = asyncio.run(run_scan(str(page), config))
+    assert report.score is not None
+    assert report.score.duplicates_excluded == 4
+    assert report.score.capped

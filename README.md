@@ -11,7 +11,7 @@ Yankı bir web sayfasını kendisi açar ve üç alanda denetler: WCAG 2.2 kural
 > - **Klavye testi:** gerçek tuş basımlarıyla Tab gezisi, odak göstergesi, odak sırası, klavye tuzağı, tıklanabilir ama odaklanamaz öğeler, Enter/Boşluk, modal ve atla bağlantısı.
 > - **Alt metin analizi:** eksik ve genel ifadeli alt metinler, görsel–metin uyumu (BLIP, çeviri, E5, CLIP), belirsiz bağlantı adları, alt metin dili.
 >
-> Sonuç JSON rapor olarak yazılır; kanıt görüntüleri raporun yanındaki `evidence/` klasörüne konur. Alt metin eşikleri henüz **kalibre edilmemiş** başlangıç değerleridir; ilk Set A ölçümünde (geliştirme yarısı) makro F1 0,72'dir ve 0,80 hedefi **henüz tutmuyor**. Puanlama, HTML/PDF rapor ve API **planlanan** tasarımdır. Gereksinimlerin tamamı [docs/SRS.md](docs/SRS.md) dosyasındadır.
+> Sonuç JSON rapor olarak yazılır; kanıt görüntüleri raporun yanındaki `evidence/` klasörüne konur. Alt metin eşikleri henüz **kalibre edilmemiş** başlangıç değerleridir; Set A geliştirme yarısında makro F1 0,73'tür ve 0,80 hedefi **henüz tutmuyor**. Puanlama, HTML/PDF rapor ve API **planlanan** tasarımdır. Gereksinimlerin tamamı [docs/SRS.md](docs/SRS.md) dosyasındadır.
 
 ---
 

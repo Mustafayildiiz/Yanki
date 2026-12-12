@@ -20,7 +20,8 @@ Hedef kitle profesyonellerdir. Bu yüzden her bulgu kanıt, güven skoru ve WCAG
 
 ## Mevcut durum
 
-- **Faz 3 (puanlama ve rapor) tamam (2026-12-12).** Ayrıntı, kararlar ve sınırlar [docs/PUANLAMA.md](docs/PUANLAMA.md). Puan `core/scoring.py`; HTML/PDF `core/report/`; `yanki scan -f json,html,pdf --min-score --fail-on --device`, `yanki compare` (RAP-06, SRS komut listesinde yoktur). CLI-02 (`batch`) Faz 5'e alındı. PDF/UA uygunluğu doğrulanmadı. Spearman -0,945 (zayıf sınama). Sonrasında Faz 4 (API, SQLite, Streamlit).
+- **Faz 4 (API ve arayüz) tamam (2026-12-12).** `yanki/api/` (FastAPI, SQLite, tek iş parçacıklı sıralı tarama; `docker compose up api ui`), `yanki/ui/` (Streamlit; yalnızca API'yi çağırır, çekirdeği içe aktarmaz). Kararlar: SRS listesinde olmayan `GET /scans/{id}/evidence/{ad}` UI-03 için eklendi (kullanıcı kararı); kimlik doğrulama yok, portlar yalnızca 127.0.0.1; yerel ağ izni yalnızca sunucu yapılandırmasında. SRS §7.1'deki öğe, görsel analizi ve klavye adımı kayıtları ayrı tablo değil, tarama klasöründeki `report.json` içindedir. **Arayüzde sayfa kaynaklı metin yalnızca `st.text` ile yazılır** (markdown çıplak adresi bağlantıya çevirir); başlıklar `st.markdown` ile yazılmaz (görünmeyen bağlantı ekler). NFR-17 (TR/EN) ve NFR-18 (günlük) yapılmadı. Sonrasında Faz 5.
+- **Faz 3 (puanlama ve rapor) tamam (2026-12-12).** Ayrıntı, kararlar ve sınırlar [docs/PUANLAMA.md](docs/PUANLAMA.md). Puan `core/scoring.py`; HTML/PDF `core/report/`; `yanki scan -f json,html,pdf --min-score --fail-on --device`, `yanki compare` (RAP-06, SRS komut listesinde yoktur). CLI-02 (`batch`) Faz 5'e alındı. PDF/UA uygunluğu doğrulanmadı. Spearman -0,945 (zayıf sınama). 
 - **Faz 2 (alt metin) `main`'de (PR #1, 2026-12-10); NFR-03 Set A `test` yarısında tutuyor (makro F1 0,863), sınırlarıyla** (aşağıda). `yanki scan <hedef>` Playwright + axe-core ile tarar, görsel baytlarını toplar, klavye testini (`yanki/core/keyboard/`) çalıştırır, tarayıcı kapandıktan sonra alt metin analizini (`yanki/core/alttext/`) yapar ve JSON rapor üretir.
 - Faz 0 test sayfaları `tests/pages/` altındadır. Set B `fixtures/known_issues/` (8 klavye + 7 alt metin sayfası), Set C `fixtures/clean/` (4 klavye + 2 alt metin sayfası) altındadır; her sayfanın yanında `*.expected.json` vardır. Üst düzey `expected` klavye içindir; alt metin beklentileri `alt_text` bölümündedir. Model gerektirenler `requires_models: true` ile işaretlidir; ek olarak `failed`, `decorative` ve `skipped` listeleri bulunur. Eşleme anahtarı `(rule, evidence.check, selector)`. Ölçüm: `python experiments/keyboard_eval.py` (Faz 1 sonu: Set B duyarlılık 21/21 = 20 kesin + 1 "elle incele" (`skip_link_missing`); Set C kesin yanlış alarm 0, elle incele 0).
 - **Alt metin modülü (Faz 2):**
@@ -217,6 +218,7 @@ docker compose run --rm yanki pytest --cov             # testler + kapsam raporu
 docker compose run --rm yanki ruff check .             # lint
 docker compose run --rm yanki ruff format .            # biçimlendirme
 docker compose run --rm yanki yanki scan <url|dosya> -o reports/sonuc.json
+docker compose up api ui                               # REST API :8000, arayüz :8501
 docker compose run --rm yanki yanki models download    # alt metin modellerini indir (/models)
 docker compose run --rm yanki pytest -m models         # gerçek modelli testler
 docker compose run --rm yanki python experiments/alt_eval.py      # alt metin ölçümü

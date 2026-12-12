@@ -1,4 +1,4 @@
-"""HTML rapor (RAP-01..03, RAP-05, PUA-02, PUA-05, NFR-09, NFR-10).
+"""HTML ve PDF rapor (RAP-01..03, RAP-05, PUA-02, PUA-05, NFR-09, NFR-10).
 
 Rapor tek bir dosyadır: stil ve filtre kodu içinde, kanıt görüntüleri ``data:``
 URI olarak gömülüdür; dışarıdan hiçbir şey yüklemez (NFR-07).
@@ -22,6 +22,7 @@ from urllib.parse import urlsplit
 
 from jinja2 import Environment, PackageLoader, StrictUndefined
 from markupsafe import Markup
+from playwright.async_api import async_playwright
 
 from yanki.core.schema import SEVERITY_ORDER, Evidence, Finding, ScanReport
 
@@ -135,6 +136,7 @@ _EVIDENCE_LABELS = {
     "focus": "Odaktaki öğe",
     "trigger": "Modali açan öğe",
     "previous": "Önceki öğe",
+    "cycle": "Döngüdeki öğeler",
     "help": "axe açıklaması",
     "failure_summary": "axe hata özeti",
     "axe_impact": "axe etki düzeyi",
@@ -143,13 +145,15 @@ _EVIDENCE_LABELS = {
 
 def _evidence_rows(evidence: Evidence) -> list[tuple[str, str]]:
     rows: list[tuple[str, str]] = []
-    values: dict[str, Any] = {name: getattr(evidence, name) for name in _EVIDENCE_LABELS}
+    values: dict[str, Any] = {name: getattr(evidence, name, None) for name in _EVIDENCE_LABELS}
     values.update(sorted((evidence.model_extra or {}).items()))
     for name, value in values.items():
         if value is None:
             continue
         if isinstance(value, float):
             value = _number(value, 2)
+        elif isinstance(value, list):
+            value = ", ".join(str(item) for item in value)
         elif value == "":
             value = "(boş)"
         rows.append((_EVIDENCE_LABELS.get(name, name), str(value)))
@@ -203,3 +207,27 @@ def render_html(report: ScanReport) -> str:
         script=Markup(_SCRIPT),  # noqa: S704
         script_hash=_SCRIPT_HASH,
     )
+
+
+async def render_pdf(html: str) -> bytes:
+    """HTML raporu etiketli ve içindekiler listeli PDF'e dönüştürür (RAP-01).
+
+    Betik kapalı ve ağ çevrimdışıdır: PDF'te her bulgu görünür ve rapor içindeki
+    hiçbir şey dışarı istek yapamaz. Chromium'un ürettiği etiketli yapı PDF/UA
+    uygunluğunu garanti etmez.
+    """
+    async with async_playwright() as pw:
+        browser = await pw.chromium.launch()
+        try:
+            context = await browser.new_context(java_script_enabled=False, offline=True)
+            page = await context.new_page()
+            await page.set_content(html, wait_until="load")
+            return await page.pdf(
+                format="A4",
+                margin={"top": "15mm", "bottom": "15mm", "left": "12mm", "right": "12mm"},
+                print_background=True,
+                tagged=True,
+                outline=True,
+            )
+        finally:
+            await browser.close()

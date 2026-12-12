@@ -11,7 +11,7 @@ import pytest
 from playwright.async_api import async_playwright
 
 from yanki.config import YankiConfig
-from yanki.core.report import render_html
+from yanki.core.report import render_html, render_pdf
 from yanki.core.scan import run_scan
 from yanki.core.schema import (
     AltTextReport,
@@ -130,6 +130,12 @@ def test_every_finding_shows_the_required_fields() -> None:
     assert 'href="https://example.org/kural"' in article
 
 
+def test_list_evidence_is_readable() -> None:
+    html = render_html(_report([_finding(1, "keyboard", "critical", cycle=["#a", "#b"])]))
+    article = _article(html, "f-0001")
+    assert "Döngüdeki öğeler" in article and "#a, #b" in article
+
+
 def test_source_of_each_finding_is_named() -> None:
     html = render_html(_report())
     assert "Kural denetimi (axe-core)" in _article(html, "f-0001")
@@ -231,6 +237,18 @@ def test_without_javascript_everything_is_visible(tmp_path: Path) -> None:
         _in_page(render_html(_report()), tmp_path, javascript=False, action=action)
     )
     assert result == (3, 0)
+
+
+# Yalnızca yapının varlığı denetlenir; PDF/UA uygunluğu doğrulanmış sayılmaz.
+@pytest.mark.browser
+def test_pdf_is_tagged_with_language_and_outline() -> None:
+    data = asyncio.run(render_pdf(render_html(_report())))
+    assert data.startswith(b"%PDF-")
+    for marker in (b"/StructTreeRoot", b"/MarkInfo", b"/Marked true", b"/Outlines", b"/Lang (tr)"):
+        assert marker in data, marker
+    # Başlıklar ve kanıt görüntüsünün metin karşılığı yapıya girer.
+    for marker in (b"/S /H1", b"/S /H2", b"/S /Figure", b"/Alt "):
+        assert marker in data, marker
 
 
 def _assert_own_report_is_clean(tmp_path: Path, page: str) -> None:

@@ -65,12 +65,6 @@ def test_usage_errors_exit_2(args: list[str]) -> None:
     assert result.exit_code == ExitCode.USAGE, result.output
 
 
-def test_planned_formats_explain_phase() -> None:
-    result = runner.invoke(app, ["scan", str(PAGES / "clean.html"), "--format", "json,pdf"])
-    assert result.exit_code == ExitCode.USAGE
-    assert "Faz 3" in result.output
-
-
 def test_bad_config_file_exit_2(tmp_path: Path) -> None:
     cfg = tmp_path / "yanki.toml"
     cfg.write_text("[scan]\nbilinmeyen = 1\n", encoding="utf-8")
@@ -128,3 +122,33 @@ def test_device_option_reaches_the_scan(monkeypatch: pytest.MonkeyPatch) -> None
     runner.invoke(app, ["scan", "x.html", "--device", "cuda"])
     runner.invoke(app, ["scan", "x.html"])
     assert seen == ["cuda", "cpu"]
+
+
+@pytest.mark.parametrize("formats", ["html", "pdf", "json,html"])
+def test_formats_that_need_a_file_exit_2_without_output(formats: str) -> None:
+    result = runner.invoke(app, ["scan", "x.html", "--format", formats])
+    assert result.exit_code == ExitCode.USAGE, result.output
+    assert "-o" in result.output
+
+
+@pytest.mark.browser
+@pytest.mark.parametrize("name", ["sonuc", "sonuc.json"])
+def test_several_formats_are_written_side_by_side(tmp_path: Path, name: str) -> None:
+    result = runner.invoke(
+        app,
+        ["scan", str(PAGES / "rules_violations.html"), "-f", "json,html,pdf", "-o",
+         str(tmp_path / name)],
+    )  # fmt: skip
+    assert result.exit_code == ExitCode.OK, result.output
+    assert ScanReport.model_validate_json((tmp_path / "sonuc.json").read_text(encoding="utf-8"))
+    assert "Yankı erişilebilirlik raporu" in (tmp_path / "sonuc.html").read_text(encoding="utf-8")
+    assert (tmp_path / "sonuc.pdf").read_bytes().startswith(b"%PDF-")
+
+
+@pytest.mark.browser
+def test_single_format_uses_the_given_path(tmp_path: Path) -> None:
+    out = tmp_path / "rapor.htm"
+    result = runner.invoke(app, ["scan", str(PAGES / "clean.html"), "-f", "html", "-o", str(out)])
+    assert result.exit_code == ExitCode.OK, result.output
+    assert out.read_text(encoding="utf-8").startswith("<!doctype html>")
+    assert not (tmp_path / "rapor.json").exists()

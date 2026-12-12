@@ -36,7 +36,12 @@
   figure { margin: 0.75rem 0; }
   figcaption { font-size: 0.9rem; color: #333; }
   @media (max-width: 36rem) { dl { grid-template-columns: 1fr; } }
-  @media print { #filtre, .atla { display: none; } }
+  @media print {
+    #filtre, .atla { display: none; }
+    article { break-inside: auto; }
+    h2, h3, h4 { break-after: avoid; }
+    figure { break-inside: avoid; }
+  }
 </style>
 </head>
 <body>

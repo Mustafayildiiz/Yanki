@@ -4,9 +4,9 @@
 # Kilit aracı: uv (pip compile kipi). Her paket hash ile doğrulanır
 # (--generate-hashes). İki kilit üretilir:
 #
-# - requirements.lock: temel + dev. Tüm platformlar (--universal). Windows,
+# - requirements.lock: temel + dev + api + ui. Tüm platformlar (--universal). Windows,
 #   Linux ve macOS native CI işleri bunu kurar (NFR-11).
-# - requirements-ml.lock: temel + dev + ml (torch CPU, transformers ...).
+# - requirements-ml.lock: temel + dev + api + ui + ml (torch CPU ...).
 #   Yalnızca Linux (Docker imajı, x86_64 ve aarch64). torch, pyproject'teki
 #   [tool.uv.sources] gereği CPU indeksinden gelir; CUDA paketleri çekilmez.
 #   Platform kısıtı ([tool.uv] environments) temel kilidi daraltmasın diye
@@ -26,6 +26,8 @@ UV=/tmp/uvpkg/bin/uv
 
 "$UV" pip compile pyproject.toml \
     --extra dev \
+    --extra api \
+    --extra ui \
     --universal \
     --python-version 3.11 \
     --generate-hashes \
@@ -43,6 +45,8 @@ OUT="$PWD/requirements-ml.lock"
     cd "$ML_DIR"
     "$UV" pip compile pyproject.toml \
         --extra dev \
+        --extra api \
+        --extra ui \
         --extra ml \
         --universal \
         --python-version 3.11 \

@@ -26,7 +26,16 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
+# REST API (Faz 4: API-01..05) ve demo arayüzü (UI-01). Çekirdek bunlara bağımlı değildir.
+api = [
+    "fastapi>=0.115,<1",
+    "uvicorn>=0.34,<1",
+]
+ui = [
+    "streamlit>=1.50,<2",
+]
 dev = [
+    "httpx>=0.28,<1",
     "pytest>=9.2,<10",
     "pytest-cov>=7.1,<8",
     "ruff>=0.17,<0.18",

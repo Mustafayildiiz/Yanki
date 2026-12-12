@@ -12,6 +12,7 @@ from playwright.async_api import async_playwright
 
 from yanki.config import YankiConfig
 from yanki.core.report import render_html, render_pdf
+from yanki.core.report.compare import compare_reports, render_comparison_html
 from yanki.core.scan import run_scan
 from yanki.core.schema import (
     AltTextReport,
@@ -264,6 +265,16 @@ def _assert_own_report_is_clean(tmp_path: Path, page: str) -> None:
         if f.severity in ("critical", "important") and not f.needs_review
     ]
     assert serious == []
+
+
+@pytest.mark.browser
+def test_comparison_view_has_no_serious_findings(tmp_path: Path) -> None:
+    """NFR-10: önce/sonra görünümü de Yankı ile taranır."""
+    before, after = _report(), _report([])
+    path = tmp_path / "fark.html"
+    path.write_text(render_comparison_html(compare_reports(before, after)), encoding="utf-8")
+    own = asyncio.run(run_scan(str(path)))
+    assert [f for f in own.findings if f.severity in ("critical", "important")] == []
 
 
 OWN_REPORT_PAGES = ["known_issues/alt_missing.html", "known_issues/modal_broken.html"]

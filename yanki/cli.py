@@ -27,6 +27,7 @@ from yanki.core.alttext.backend import BackendUnavailable
 from yanki.core.errors import ScanError, TargetError
 from yanki.core.evidence import save_evidence
 from yanki.core.report import render_html, render_pdf
+from yanki.core.report.compare import compare_reports, render_comparison_html
 from yanki.core.scan import run_scan
 from yanki.core.schema import ScanReport
 from yanki.core.scoring import threshold_failures
@@ -264,6 +265,30 @@ def scan(
     if failures:
         typer.echo(f"Eşik aşıldı: {'; '.join(failures)}.", err=True)
         raise typer.Exit(int(ExitCode.THRESHOLD))
+
+
+@app.command()
+def compare(
+    before: Annotated[Path, typer.Argument(help="Önceki taramanın JSON raporu.")],
+    after: Annotated[Path, typer.Argument(help="Sonraki taramanın JSON raporu.")],
+    output: Annotated[Path, typer.Option("--output", "-o", help="Yazılacak HTML dosyası.")],
+) -> None:
+    """İki taramayı önce/sonra görünümünde karşılaştırır (RAP-06)."""
+    reports = []
+    for path in (before, after):
+        try:
+            reports.append(ScanReport.model_validate_json(path.read_bytes()))
+        except (OSError, ValidationError) as exc:
+            raise _fail(ExitCode.USAGE, f"Rapor okunamadı: {path}: {exc}") from exc
+    result = compare_reports(*reports)
+    output.parent.mkdir(parents=True, exist_ok=True)
+    output.write_text(render_comparison_html(result), encoding="utf-8")
+    typer.echo(
+        f"Giderilen {len(result.resolved)}, yeni {len(result.added)}, "
+        f"süren {len(result.remaining)}, karşılaştırılamayan {len(result.unknown)}. "
+        f"Rapor: {output}",
+        err=True,
+    )
 
 
 models_app = typer.Typer(help="Alt metin modelleri (Faz 2).", no_args_is_help=True)

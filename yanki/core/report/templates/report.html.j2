@@ -6,42 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Yankı erişilebilirlik raporu: {{ report.page.title or report.page.requested }}</title>
 <style>
-  :root { color-scheme: light; }
-  body { margin: 0; font: 1rem/1.5 system-ui, "Segoe UI", Roboto, sans-serif; color: #1a1a1a; background: #fff; }
-  header, main { max-width: 60rem; margin: 0 auto; padding: 1rem 1.5rem; }
-  h1, h2, h3, h4 { line-height: 1.25; }
-  h2 { margin-top: 2rem; border-bottom: 2px solid #1a1a1a; padding-bottom: 0.25rem; }
-  a { color: #0a4a8f; }
-  a:focus-visible, input:focus-visible, main:focus-visible { outline: 3px solid #0a4a8f; outline-offset: 2px; }
-  .atla { position: absolute; left: -999rem; }
-  .atla:focus { position: static; display: inline-block; margin: 0.5rem 1.5rem; }
-  .puan { font-size: 2.5rem; font-weight: 700; margin: 0.5rem 0; }
-  table { border-collapse: collapse; width: 100%; margin: 1rem 0; }
-  caption { text-align: left; font-weight: 600; padding-bottom: 0.25rem; }
-  th, td { border: 1px solid #767676; padding: 0.35rem 0.6rem; text-align: left; vertical-align: top; }
-  th { background: #f0f0f0; }
-  fieldset { border: 1px solid #767676; margin: 0 0 0.75rem; }
-  fieldset label { display: inline-block; margin-right: 1.25rem; min-height: 1.75rem; }
-  article { border: 1px solid #767676; border-left-width: 0.5rem; padding: 0 1rem; margin: 1rem 0; break-inside: avoid; }
-  article[data-severity="critical"] { border-left-color: #8b0000; }
-  article[data-severity="important"] { border-left-color: #8a4b00; }
-  article[data-severity="moderate"] { border-left-color: #0a4a8f; }
-  article[data-severity="low"] { border-left-color: #4d4d4d; }
-  dl { display: grid; grid-template-columns: minmax(8rem, 14rem) 1fr; gap: 0.2rem 1rem; }
-  dt { font-weight: 600; }
-  dd { margin: 0; overflow-wrap: anywhere; }
-  code, pre { font: 0.9em/1.4 ui-monospace, Consolas, monospace; background: #f4f4f4; overflow-wrap: anywhere; }
-  pre { white-space: pre-wrap; padding: 0.5rem; }
-  img { max-width: 100%; height: auto; border: 1px solid #767676; }
-  figure { margin: 0.75rem 0; }
-  figcaption { font-size: 0.9rem; color: #333; }
-  @media (max-width: 36rem) { dl { grid-template-columns: 1fr; } }
-  @media print {
-    #filtre, .atla { display: none; }
-    article { break-inside: auto; }
-    h2, h3, h4 { break-after: avoid; }
-    figure { break-inside: avoid; }
-  }
+{% include "_style.css.j2" %}
 </style>
 </head>
 <body>

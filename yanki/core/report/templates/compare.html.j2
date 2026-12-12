@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Yankı önce ve sonra karşılaştırması: {{ c.after.page.title or c.after.page.requested }}</title>
+<style>
+{% include "_style.css.j2" %}
+</style>
+</head>
+<body>
+<a class="atla" href="#icerik">Karşılaştırma içeriğine geç</a>
+<header>
+  <h1>Yankı önce ve sonra karşılaştırması</h1>
+  <table>
+    <caption>Karşılaştırılan taramalar</caption>
+    <thead><tr><th scope="col">Tarama</th><th scope="col">Adres</th><th scope="col">Tarih</th><th scope="col">Yankı</th></tr></thead>
+    <tbody>
+      {% for label, report in [("Önce", c.before), ("Sonra", c.after)] %}
+      <tr>
+        <th scope="row">{{ label }}</th>
+        <td><code>{{ report.page.final_url }}</code></td>
+        <td>{{ report.started_at.strftime("%Y-%m-%d %H:%M %Z") }}</td>
+        <td>{{ report.tool.yanki }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</header>
+<main id="icerik" tabindex="-1">
+{% if c.notes %}
+<section aria-labelledby="notlar">
+  <h2 id="notlar">Dikkat</h2>
+  <ul>
+    {% for note in c.notes %}
+    <li>{{ note }}</li>
+    {% endfor %}
+  </ul>
+</section>
+{% endif %}
+<section aria-labelledby="puan">
+  <h2 id="puan">Puan değişimi</h2>
+  <table>
+    <caption>Puanlar</caption>
+    <thead><tr><th scope="col">Puan</th><th scope="col">Önce</th><th scope="col">Sonra</th><th scope="col">Fark</th></tr></thead>
+    <tbody>
+      {% for row in scores %}
+      <tr><th scope="row">{{ row[0] }}</th><td>{{ row[1] }}</td><td>{{ row[2] }}</td><td>{{ row[3] }}</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</section>
+{% for key, title, findings, note in groups %}
+<section aria-labelledby="{{ key }}">
+  <h2 id="{{ key }}">{{ title }} ({{ findings | length }})</h2>
+  <p>{{ note }}</p>
+  {% if findings %}
+  <table>
+    <caption>{{ title }} bulgular</caption>
+    <thead><tr><th scope="col">Ciddiyet</th><th scope="col">Tür</th><th scope="col">Kural</th><th scope="col">Öğe seçicisi</th><th scope="col">Durum</th></tr></thead>
+    <tbody>
+      {% for f in findings %}
+      <tr>
+        <td><span aria-hidden="true">{{ severity_icons[f.severity] }}</span> {{ severity_labels[f.severity] }}</td>
+        <td>{{ type_labels[f.type] }}</td>
+        <td>{{ f.rule }}{% if f.evidence.check %} ({{ f.evidence.check }}){% endif %}</td>
+        <td><code>{{ f.selector }}</code></td>
+        <td>{{ "elle incele" if f.needs_review else "kesin" }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% endif %}
+</section>
+{% endfor %}
+</main>
+</body>
+</html>

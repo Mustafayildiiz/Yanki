@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; script-src 'sha256-{{ script_hash }}'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Yankı erişilebilirlik raporu: {{ report.page.title or report.page.requested }}</title>
+<style>
+{% include "_style.css.j2" %}
+</style>
+</head>
+<body>
+<a class="atla" href="#icerik">Rapor içeriğine geç</a>
+<header>
+  <h1>Yankı erişilebilirlik raporu</h1>
+  <dl>
+    <dt>Sayfa başlığı</dt>
+    <dd>{{ report.page.title or "(başlık yok)" }}</dd>
+    <dt>Taranan adres</dt>
+    <dd>
+      {% set href = report.page.final_url | safe_href %}
+      {% if href %}<a href="{{ href }}">{{ report.page.final_url }}</a>{% else %}<code>{{ report.page.final_url }}</code>{% endif %}
+    </dd>
+    <dt>Tarama tarihi</dt>
+    <dd><time datetime="{{ report.started_at.isoformat() }}">{{ report.started_at.strftime("%Y-%m-%d %H:%M %Z") }}</time></dd>
+  </dl>
+</header>
+<main id="icerik" tabindex="-1">
+<section aria-labelledby="ozet">
+  <h2 id="ozet">Puan özeti</h2>
+  {% if score and score.overall is not none %}
+  <p class="puan">Genel puan: {{ score.overall | score }} / 100</p>
+  {% if score.capped %}
+  <p>Kritik bulgu olduğu için puana {{ score.critical_cap | score }} tavanı uygulandı. Tavansız değer: {{ score.uncapped | score }}.</p>
+  {% endif %}
+  {% if score.weight_covered < 0.9999 %}
+  <p>Puanı olmayan modüller var; genel puan yalnızca ağırlığın {{ score.weight_covered | percent }} kısmını kapsıyor.</p>
+  {% endif %}
+  {% else %}
+  <p class="puan">Genel puan hesaplanamadı</p>
+  {% endif %}
+
+  {% if score %}
+  <table>
+    <caption>Alt puanlar</caption>
+    <thead>
+      <tr><th scope="col">Modül</th><th scope="col">Alt puan</th><th scope="col">Ağırlık</th><th scope="col">Denetlenen öğe</th><th scope="col">Kesin bulgu</th><th scope="col">Elle incele</th></tr>
+    </thead>
+    <tbody>
+      {% for m in score.modules %}
+      <tr>
+        <th scope="row">{{ module_labels[m.module] }}</th>
+        <td>{% if m.score is none %}puan yok: {{ reason_labels.get(m.reason, m.reason) }}{% else %}{{ m.score | score }}{% if m.partial %} (kısmi: modül yarıda kaldı){% endif %}{% endif %}</td>
+        <td>{{ score.module_weights[m.module] | percent }}</td>
+        <td>{{ m.audited }}</td>
+        <td>{{ m.findings }}</td>
+        <td>{{ m.needs_review }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% endif %}
+
+  <table>
+    <caption>Ciddiyete göre bulgu sayıları</caption>
+    <thead>
+      <tr><th scope="col">Ciddiyet</th><th scope="col">Kesin</th><th scope="col">Elle incele</th>{% if score %}<th scope="col">Puan ağırlığı</th>{% endif %}</tr>
+    </thead>
+    <tbody>
+      {% for severity, label in severity_labels.items() %}
+      <tr>
+        <th scope="row"><span aria-hidden="true">{{ severity_icons[severity] }}</span> {{ label }}</th>
+        <td>{{ counts[severity][0] }}</td>
+        <td>{{ counts[severity][1] }}</td>
+        {% if score %}<td>{{ score.severity_weights[severity] | number(1) }}</td>{% endif %}
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+
+  {% if score %}
+  <h3>Puan nasıl hesaplanır</h3>
+  <p>Alt puan = 100 × (1 − en çok 1 olacak şekilde (ağırlık × güven toplamı) ÷ denetlenen öğe sayısı). Genel puan, puanı olan modüllerin ağırlıklı ortalamasıdır. “Elle incele” bulguları puana girmez.</p>
+  {% if score.duplicates_excluded %}
+  <p>Eksik alt metin hem kural denetiminde hem içerik analizinde görünür; {{ score.duplicates_excluded }} bulgu yalnızca içerik kalitesinde sayıldı.</p>
+  {% endif %}
+  {% endif %}
+</section>
+
+<section aria-labelledby="bulgular">
+  <h2 id="bulgular">Bulgular</h2>
+  <div id="filtre" hidden>
+    <fieldset>
+      <legend>Ciddiyete göre göster</legend>
+      {% for severity, label in severity_labels.items() %}
+      <label><input type="checkbox" name="severity" value="{{ severity }}" checked> {{ label }}</label>
+      {% endfor %}
+    </fieldset>
+    <fieldset>
+      <legend>Türe göre göster</legend>
+      {% for type, label in type_labels.items() %}
+      <label><input type="checkbox" name="type" value="{{ type }}" checked> {{ label }}</label>
+      {% endfor %}
+    </fieldset>
+    <p id="filtre-durum" role="status"></p>
+  </div>
+
+{% macro finding(v) %}
+  {% set f = v.f %}
+  <article id="{{ f.id }}" data-severity="{{ f.severity }}" data-type="{{ f.type }}" aria-labelledby="{{ f.id }}-baslik">
+    <h4 id="{{ f.id }}-baslik"><span aria-hidden="true">{{ severity_icons[f.severity] }}</span> {{ severity_labels[f.severity] }}: {{ f.rule }} ({{ f.id }})</h4>
+    <dl>
+      <dt>Kaynak</dt><dd>{{ v.source }}</dd>
+      <dt>Kural</dt><dd>{{ f.rule }}</dd>
+      <dt>Ciddiyet</dt><dd>{{ severity_labels[f.severity] }}</dd>
+      <dt>WCAG ölçütü</dt><dd>{{ f.wcag | join(", ") if f.wcag else "doğrudan karşılığı yok" }}</dd>
+      <dt>Öğe seçicisi</dt><dd><code>{{ f.selector }}</code></dd>
+      <dt>Güven skoru</dt><dd>{{ f.confidence | number(2) }}{% if f.needs_review %} (elle incele){% endif %}</dd>
+      <dt>Öneri</dt><dd>{{ f.recommendation }}</dd>
+      {% for label, value in v.rows %}
+      <dt>{{ label }}</dt><dd>{{ value }}</dd>
+      {% endfor %}
+      {% if f.evidence.html %}
+      <dt>Öğenin HTML parçası</dt><dd><pre>{{ f.evidence.html }}</pre></dd>
+      {% endif %}
+      {% set help_href = f.evidence.help_url | safe_href %}
+      {% if help_href %}
+      <dt>Kural belgesi</dt><dd><a href="{{ help_href }}">{{ f.rule }} kuralının axe belgesi</a></dd>
+      {% endif %}
+      {% if f.evidence.steps %}
+      <dt>Adımlar</dt>
+      <dd>
+        <ol>
+          {% for step in f.evidence.steps %}
+          <li><kbd>{{ step.key }}</kbd> → {% if step.selector %}<code>{{ step.selector }}</code>{% if step.role %}, {{ step.role }}{% endif %}{% if step.name %}, “{{ step.name }}”{% endif %}{% else %}odak belgenin dışında{% endif %}</li>
+          {% endfor %}
+        </ol>
+      </dd>
+      {% endif %}
+      {% if v.image_path %}
+      <dt>Ekran görüntüsü</dt><dd><code>{{ v.image_path }}</code></dd>
+      {% endif %}
+    </dl>
+    {% if v.image %}
+    <figure>
+      <img src="{{ v.image }}" alt="{{ f.id }} bulgusundaki öğenin ekran görüntüsü">
+      <figcaption>Kanıt: <code>{{ f.selector }}</code></figcaption>
+    </figure>
+    {% endif %}
+  </article>
+{% endmacro %}
+
+  <section id="kesin" aria-labelledby="kesin-baslik">
+    <h3 id="kesin-baslik">Kesin bulgular ({{ definite | length }})</h3>
+    {% for v in definite %}
+    {{ finding(v) }}
+    {% else %}
+    <p>Kesin bulgu yok.</p>
+    {% endfor %}
+  </section>
+
+  <section id="elle-incele" aria-labelledby="elle-incele-baslik">
+    <h3 id="elle-incele-baslik">Elle incelenecek bulgular ({{ review | length }})</h3>
+    <p>Aracın emin olmadığı sonuçlar. Puana girmez; bir kişinin doğrulaması gerekir.</p>
+    {% for v in review %}
+    {{ finding(v) }}
+    {% else %}
+    <p>Elle incelenecek bulgu yok.</p>
+    {% endfor %}
+  </section>
+</section>
+
+<section aria-labelledby="eksikler">
+  <h2 id="eksikler">Analiz edilemeyenler ve uyarılar</h2>
+  {% if failed_images %}
+  <h3>Analiz edilemeyen görseller ({{ failed_images | length }})</h3>
+  <ul>
+    {% for image in failed_images %}
+    <li><code>{{ image.selector }}</code>: {{ image.reason or "neden bildirilmedi" }}</li>
+    {% endfor %}
+  </ul>
+  {% endif %}
+  {% if report.keyboard and (report.keyboard.error or report.keyboard.skipped) %}
+  <h3>Klavye testinde atlananlar</h3>
+  <ul>
+    {% if report.keyboard.error %}<li>Modül yarıda kaldı: {{ report.keyboard.error }}</li>{% endif %}
+    {% for item in report.keyboard.skipped %}
+    <li>{{ item }}</li>
+    {% endfor %}
+  </ul>
+  {% endif %}
+  {% if report.blocked_requests %}
+  <h3>Ağ politikasının engellediği bağlantılar</h3>
+  <ul>
+    {% for request in report.blocked_requests %}
+    <li><code>{{ request.host }}:{{ request.port }}</code>: {{ request.reason }}</li>
+    {% endfor %}
+  </ul>
+  {% endif %}
+  {% if report.warnings %}
+  <h3>Uyarılar</h3>
+  <ul>
+    {% for warning in report.warnings %}
+    <li>{{ warning }}</li>
+    {% endfor %}
+  </ul>
+  {% endif %}
+  {% if not (failed_images or report.warnings or report.blocked_requests or (report.keyboard and (report.keyboard.error or report.keyboard.skipped))) %}
+  <p>Yok.</p>
+  {% endif %}
+  <p>Bu rapor otomatik denetimin sonucudur; bir sayfanın WCAG 2.2'ye uyduğunu tek başına göstermez.</p>
+</section>
+
+<section aria-labelledby="surumler">
+  <h2 id="surumler">Sürümler</h2>
+  <dl>
+    <dt>Yankı</dt><dd>{{ report.tool.yanki }}</dd>
+    <dt>Rapor şeması</dt><dd>{{ report.schema_version }}</dd>
+    <dt>axe-core</dt><dd>{{ report.tool.axe_core }}</dd>
+    <dt>Playwright</dt><dd>{{ report.tool.playwright }}</dd>
+    <dt>Tarayıcı</dt><dd>{{ report.tool.browser }}</dd>
+    {% if report.tool.torch %}<dt>PyTorch</dt><dd>{{ report.tool.torch }}</dd>{% endif %}
+    {% if report.tool.transformers %}<dt>transformers</dt><dd>{{ report.tool.transformers }}</dd>{% endif %}
+    {% for role, model in report.tool.models | dictsort %}
+    <dt>Model: {{ role }}</dt><dd>{{ model }}</dd>
+    {% endfor %}
+    <dt>Tohum</dt><dd>{{ report.seed }}</dd>
+  </dl>
+</section>
+</main>
+<script>{{ script }}</script>
+</body>
+</html>

@@ -50,6 +50,7 @@ from yanki.core.schema import (
     ToolVersions,
     finalize_findings,
 )
+from yanki.core.scoring import compute_score
 from yanki.core.target import Target, parse_target
 
 _CHROMIUM_ARGS = [
@@ -176,6 +177,16 @@ async def run_scan(
     artifacts = dict(keyboard.artifacts) if keyboard else {}
     if alt:
         artifacts.update(alt.artifacts)
+    findings = finalize_findings(
+        findings + (keyboard.findings if keyboard else []) + (alt.findings if alt else [])
+    )
+    score = compute_score(
+        findings,
+        rules=rules_summary,
+        alt=alt.report if alt else None,
+        keyboard=keyboard.report if keyboard else None,
+        cfg=config.scoring,
+    )
     return ScanReport(
         tool=ToolVersions(
             yanki=__version__,
@@ -192,10 +203,9 @@ async def run_scan(
         seed=config.seed,
         config=config.model_dump(mode="json"),
         elements=elements,
-        findings=finalize_findings(
-            findings + (keyboard.findings if keyboard else []) + (alt.findings if alt else [])
-        ),
+        findings=findings,
         rules_summary=rules_summary,
+        score=score,
         keyboard=keyboard.report if keyboard else None,
         alt_text=alt.report if alt else None,
         blocked_requests=[
@@ -236,7 +246,9 @@ async def _analyze_alt_text(
     except Exception as exc:  # NFR-16: modül hatası taramayı durdurmaz
         return AltTextResult(
             report=AltTextReport(
-                backend=config.alt_text.backend, approach=config.alt_text.approach
+                backend=config.alt_text.backend,
+                approach=config.alt_text.approach,
+                error=type(exc).__name__,
             ),
             warnings=[f"Alt metin analizi tamamlanamadı: {type(exc).__name__}: {exc}"],
         )

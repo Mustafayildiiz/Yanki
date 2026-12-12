@@ -28,7 +28,9 @@ axe-core değiştirilmeden, özgün lisans başlığıyla dağıtılır. MPL-2.0
 | coverage | 7.17.3 | Apache-2.0 | geliştirme |
 | greenlet | 3.5.6 | MIT AND PSF-2.0 |  |
 | iniconfig | 2.3.1 | MIT | geliştirme |
+| jinja2 | 3.1.6 | BSD-3-Clause | HTML rapor (RAP-01); torch da kullanır |
 | markdown-it-py | 4.3.0 | MIT |  |
+| markupsafe | 3.0.4 | BSD-3-Clause | jinja2 kaçışlaması |
 | mdurl | 0.1.2 | MIT |  |
 | packaging | 26.3 | Apache-2.0 OR BSD-2-Clause | geliştirme |
 | playwright | 1.65.2 | Apache-2.0 | Docker taban imajıyla aynı sürüm |
@@ -61,8 +63,6 @@ Docker imajı `requirements-ml.lock` dosyasını kurar. Bu kilit yukarıdaki pak
 | httpx2 | 2.16.2 | BSD-3-Clause | |
 | huggingface-hub | 2.4.0 | Apache-2.0 | Model indirme; yalnızca `yanki models download` ağa çıkar |
 | idna | 3.20 | BSD-3-Clause | |
-| jinja2 | 3.1.6 | BSD-3-Clause | torch bağımlılığı |
-| markupsafe | 3.0.4 | BSD-3-Clause | |
 | mpmath | 1.3.0 | BSD-3-Clause | |
 | networkx | 3.6.1 / 3.7 | BSD-3-Clause | Python sürümüne göre |
 | numpy | 2.4.6 / 2.5.5 | BSD-3-Clause AND 0BSD AND MIT AND Zlib AND CC0-1.0 | Python sürümüne göre |

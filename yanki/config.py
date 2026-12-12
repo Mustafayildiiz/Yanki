@@ -509,7 +509,7 @@ class AltTextConfig(_Strict):
 
 
 class ScoringConfig(_Strict):
-    """Puanlama parametreleri (SRS §7.2, PUA-02). Faz 3'te kullanılır."""
+    """Puanlama parametreleri (SRS §7.2, PUA-02). Ağırlıklar başlangıç değerleridir."""
 
     severity_weights: dict[Severity, float] = Field(
         default_factory=lambda: {
@@ -524,6 +524,32 @@ class ScoringConfig(_Strict):
     )
     critical_cap: float = Field(60.0, ge=0, le=100)
     """Kritik bulgu varsa genel puanın üst sınırı."""
+
+    count_missing_alt_once: bool = True
+    """Eksik alt metnin axe ve ALT-01 bulgusu bir kez, içerik modülünde sayılır."""
+
+    missing_alt_axe_rules: list[str] = Field(
+        default_factory=lambda: [
+            "image-alt",
+            "input-image-alt",
+            "role-img-alt",
+            "svg-img-alt",
+            "area-alt",
+        ]
+    )
+    """ALT-01 ile aynı hatayı bildiren axe kuralları."""
+
+    @model_validator(mode="after")
+    def _weights_are_usable(self) -> ScoringConfig:
+        if set(self.severity_weights) != {"critical", "important", "moderate", "low"}:
+            raise ValueError("severity_weights dört ciddiyeti de içermeli")
+        if set(self.module_weights) != {"rule", "alt_text", "keyboard"}:
+            raise ValueError("module_weights üç modülü de içermeli")
+        if min(*self.severity_weights.values(), *self.module_weights.values()) < 0:
+            raise ValueError("ağırlıklar negatif olamaz")
+        if sum(self.module_weights.values()) <= 0:
+            raise ValueError("modül ağırlıklarının toplamı pozitif olmalı")
+        return self
 
 
 def _default_device() -> Literal["cpu", "cuda"]:

@@ -9,8 +9,9 @@ Tanımlar (ölçümden **önce** sabitlendi):
 
 - Sayfalar: Set B ve Set C'nin tamamı.
 - **Bilinen hata yükü (ana tanım):** sayfanın ``*.expected.json`` dosyasındaki
-  kesin (``needs_review: false``) klavye ve alt metin beklentilerinin varsayılan
-  ciddiyet ağırlıkları toplamı. Model gerektiren beklentiler dâhildir.
+  klavye ve alt metin beklentilerinden açıkça ``needs_review: true`` denmeyenlerin
+  varsayılan ciddiyet ağırlıkları toplamı (alan yazılmamışsa hata sayılır).
+  Model gerektiren beklentiler dâhildir.
 - **İkincil tanım:** aynı beklentilerin sayısı (ağırlıksız).
 - Puan: varsayılan yapılandırmayla taramanın genel puanı; tavanlı ve tavansız.
 - Beklenen yön negatiftir: yük arttıkça puan düşmeli. SRS bir eşik vermez.
@@ -38,10 +39,10 @@ SETS = {"B": ROOT / "fixtures" / "known_issues", "C": ROOT / "fixtures" / "clean
 
 
 def known_issues(page: Path) -> list[str]:
-    """Sayfanın kesin beklentilerinin ciddiyetleri."""
+    """Sayfanın bilinen hatalarının ciddiyetleri."""
     spec = json.loads(page.with_suffix(".expected.json").read_text(encoding="utf-8"))
     items = spec["expected"] + spec.get("alt_text", {}).get("expected", [])
-    return [item["severity"] for item in items if not item["needs_review"]]
+    return [item["severity"] for item in items if not item.get("needs_review", False)]
 
 
 def spearman(x: list[float], y: list[float]) -> float:
@@ -56,7 +57,8 @@ async def collect() -> list[dict[str, object]]:
             severities = known_issues(page)
             report = await run_scan(str(page), config)
             score = report.score
-            assert score is not None
+            if score is None:
+                raise RuntimeError(f"puan üretilmedi: {page.name}")
             rows.append(
                 {
                     "set": set_name,

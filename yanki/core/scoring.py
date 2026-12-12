@@ -169,7 +169,7 @@ def compute_score(
 
 def threshold_failures(
     findings: Sequence[Finding],
-    score: Score,
+    score: Score | None,
     *,
     min_score: float | None = None,
     fail_on: Severity | None = None,
@@ -181,7 +181,7 @@ def threshold_failures(
     """
     failures: list[str] = []
     if min_score is not None:
-        if score.overall is None:
+        if score is None or score.overall is None:
             failures.append(f"puan hesaplanamadı, en düşük puan {min_score:g} doğrulanamıyor")
         elif score.overall < min_score:
             failures.append(f"genel puan {score.overall:g}, en düşük puan {min_score:g}")

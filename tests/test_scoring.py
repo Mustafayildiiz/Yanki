@@ -245,6 +245,7 @@ def test_min_score_compares_the_overall_score() -> None:
 def test_min_score_fails_when_there_is_no_score() -> None:
     score = _score([], rules=_rules(audited=0), alt=None, keyboard=None)
     assert len(threshold_failures([], score, min_score=0.0)) == 1
+    assert len(threshold_failures([], None, min_score=0.0)) == 1
 
 
 @pytest.mark.parametrize(

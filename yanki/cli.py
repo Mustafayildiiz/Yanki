@@ -249,9 +249,10 @@ def scan(
             err=True,
         )
 
-    if report.score is None or (min_score is None and fail_on is None):
+    if min_score is None and fail_on is None:
         return
-    missing = [m.module for m in report.score.modules if m.score is None]
+    modules = report.score.modules if report.score else []
+    missing = [m.module for m in modules if m.score is None]
     if min_score is not None and missing:
         typer.echo(
             f"Uyarı: genel puan şu modüller olmadan hesaplandı: {', '.join(missing)}.", err=True

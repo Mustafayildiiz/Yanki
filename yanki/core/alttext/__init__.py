@@ -40,6 +40,7 @@ from yanki.core.alttext.backend import (
 from yanki.core.alttext.cache import AnalysisCache, default_cache_dir, key
 from yanki.core.alttext.classify import judge, rescale
 from yanki.core.evidence import ArtifactStore
+from yanki.core.progress import ProgressCallback, notify
 from yanki.core.schema import AltTextReport, Evidence, Finding, ImageAnalysis, PageElement
 
 __all__ = [
@@ -268,7 +269,8 @@ class _Analyzer:
         self._backend = backend
         self._backend_error: str | None = None
         self._cache: AnalysisCache | None = None
-        self.warnings: list[str] = []
+        # Çağıranın verdiği (önceden yüklü) arka ucun uyarıları da rapora girer.
+        self.warnings: list[str] = list(getattr(backend, "warnings", []))
 
     @property
     def backend(self) -> AltTextBackend | None:
@@ -358,6 +360,7 @@ def analyze(
     *,
     page_lang: str | None,
     backend: AltTextBackend | None = None,
+    progress: ProgressCallback | None = None,
 ) -> AltTextResult:
     """Kural denetimleri ve model analizi (eşzamanlı; CPU yoğun)."""
     cfg = config.alt_text
@@ -390,7 +393,8 @@ def analyze(
                     warnings.append(f"Alt metin modelleri yüklenemedi: {exc}")
                     analyzer._backend, analyzer._backend_error = None, str(exc)
 
-        for plan in plans:
+        for index, plan in enumerate(plans):
+            notify(progress, "alt_text", index, len(plans))
             el = plan.el
             rec = ImageAnalysis(
                 selector=el.selector, src=_short_src(el.src), status="analyzed", alt=plan.alt
@@ -573,3 +577,22 @@ def download_models(config: YankiConfig, *, all_approaches: bool = False) -> lis
         fetch_model(ref)
         done.append(ref.ref())
     return done
+
+
+def models_available(config: YankiConfig) -> bool:
+    """Model analizinin ağırlıkları yerelde var mı; yükleme ve indirme yapmaz (API-05)."""
+    if not config.alt_text.enabled:
+        return False
+    if config.alt_text.backend == "fake":
+        return True
+    try:
+        from yanki.core.alttext.backends.transformers import cached_snapshot
+    except ImportError:
+        return False
+    models = config.alt_text.models
+    refs = [models.captioner, models.embedder, models.clip]
+    if config.alt_text.approach == "translate":
+        refs.append(models.translator)
+    else:
+        refs.append(models.clip_multilingual)
+    return all(cached_snapshot(ref) is not None for ref in refs)

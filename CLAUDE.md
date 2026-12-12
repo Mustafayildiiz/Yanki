@@ -116,14 +116,14 @@ experiments/   tests/   docs/
 - Docker, pytest
 - Karşılaştırma için Lighthouse CLI ve WAVE API (yalnızca deneylerde)
 
-**Henüz kesinleşmemiş. Kararı sen verme, yapılandırmayla değiştirilebilir kıl:**
+**Model seçimi (kullanıcı kararı; yapılandırmayla değiştirilebilir kalır, NFR-13):**
 
-- Görsel açıklama: BLIP-base (varsayılan) veya BLIP-2 (yalnızca GPU/Colab)
-- Uyum yöntemi: (a) önce İngilizceye çevirip standart CLIP veya (b) doğrudan çok dilli CLIP
-- E5 boyutu: small veya base (**base seçildi**, kullanıcı kararı 2026-12-10, Set A dev; CLIP kuralıyla birlikte)
-- Çeviri modeli: `opus-mt-tr-en` (varsayılan) veya `opus-mt-tc-big-tr-en` (lisansı kullanmadan önce kontrol edilmeli)
+- Görsel açıklama: **BLIP-base** (2026-12-12). BLIP-2 yalnızca GPU/Colab adayıydı, benimsenmedi.
+- Uyum yöntemi: **`translate`**, önce İngilizceye çevirip standart CLIP (2026-12-12).
+- E5 boyutu: **base** (2026-12-10, Set A dev; CLIP kuralıyla birlikte).
+- Çeviri modeli: **`opus-mt-tr-en`** (2026-12-12).
 
-Seçim, SRS §8.3'teki protokolle Set A üzerinde yapılır.
+Seçilen yapı, Set A `test` yarısında ölçülen yapıdır (makro F1 0,863). `dev`'deki §8.3 karşılaştırmasında adaylar arasında anlamlı fark çıkmamıştı; seçim bu yüzden "en iyi olduğu kanıtlandı" anlamına gelmez.
 
 ## Çalışma kuralları
 

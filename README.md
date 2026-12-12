@@ -140,12 +140,7 @@ flowchart TD
 
 Modeller **CPU'da** çalışacak şekilde tasarlanır. GPU yalnızca isteğe bağlı bir hızlandırmadır.
 
-**Henüz kesinleşmemiş model kararları.** Aşağıdaki seçimler etiketli veri seti (Set A) üzerinde karşılaştırılarak yapılacak ([SRS §8.3](docs/SRS.md#83-model-seçim-protokolü)). O zamana kadar hepsi yapılandırmadan değiştirilebilir kalır:
-
-- görsel açıklama: BLIP-base veya BLIP-2;
-- uyum yöntemi: önce çevirip standart CLIP veya doğrudan çok dilli CLIP;
-- E5 boyutu: small veya base (şu an varsayılan: base, Set A geliştirme yarısında seçildi);
-- çeviri modeli: `opus-mt-tr-en` veya `opus-mt-tc-big-tr-en`.
+**Seçilen model yapısı** (yapılandırmadan değiştirilebilir): BLIP-base görsel açıklaması, önce İngilizceye çevirip standart CLIP, multilingual-e5-base ve `opus-mt-tr-en`. Karşılaştırma [SRS §8.3](docs/SRS.md#83-model-seçim-protokolü) protokolüyle etiketli set (Set A) üzerinde yapıldı; adaylar arasında anlamlı fark çıkmadı.
 
 ## Puanlama
 

@@ -47,6 +47,8 @@ services:
       --server.address 0.0.0.0 --server.port 8501
     environment:
       YANKI_API_URL: http://api:8000
+      # Kullanım istatistiği kapalı; çalışma dizininden bağımsız (NFR-07).
+      STREAMLIT_BROWSER_GATHER_USAGE_STATS: "false"
     ports:
       - "127.0.0.1:8501:8501"
     depends_on:

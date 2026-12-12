@@ -5,13 +5,13 @@
 Yankı bir web sayfasını kendisi açar ve üç alanda denetler: WCAG 2.2 kuralları, görsel alt metinlerinin anlamı ve klavyeyle gezinme. Bulguların hepsi kanıta dayanır ve tek bir erişilebilirlik puanında toplanır.
 
 > [!NOTE]
-> **Durum: Faz 2 tamamlandı.** `yanki scan` bir URL'yi ya da yerel HTML dosyasını Chromium'da açar ve sayfayı üç modülle denetler:
+> **Durum: Faz 3 tamamlandı.** `yanki scan` bir URL'yi ya da yerel HTML dosyasını Chromium'da açar ve sayfayı üç modülle denetler:
 >
 > - **Kural kontrolü:** axe-core ile WCAG 2.2 A/AA kuralları.
 > - **Klavye testi:** gerçek tuş basımlarıyla Tab gezisi, odak göstergesi, odak sırası, klavye tuzağı, tıklanabilir ama odaklanamaz öğeler, Enter/Boşluk, modal ve atla bağlantısı.
 > - **Alt metin analizi:** eksik ve genel ifadeli alt metinler, görsel–metin uyumu (BLIP, çeviri, E5, CLIP), belirsiz bağlantı adları, alt metin dili.
 >
-> Sonuç JSON rapor olarak yazılır; kanıt görüntüleri raporun yanındaki `evidence/` klasörüne konur. Alt metin sınıflandırması Set A'nın ayrılmış yarısında makro F1 0,86 verir (hedef ≥ 0,80). Bu set küçüktür (84 satır) ve metinleri ile etiketleri bir yapay zeka asistanı tarafından yapıma göre yazılmıştır; gerçek sitelerdeki başarıyı göstermez ([ayrıntı ve sınırlar](fixtures/alt_text_labeled/README.md)). CLIP eşiği ve E5 boyutu dışındaki eşikler henüz kalibre edilmemiştir. Puanlama, HTML/PDF rapor ve API **planlanan** tasarımdır. Gereksinimlerin tamamı [docs/SRS.md](docs/SRS.md) dosyasındadır.
+> Bulgular üç alt puan ve bir genel puanda toplanır ([formül ve sınırlar](docs/PUANLAMA.md)). Sonuç JSON, HTML ve PDF rapor olarak yazılır; kanıt görüntüleri raporun yanındaki `evidence/` klasörüne konur. Alt metin sınıflandırması Set A'nın ayrılmış yarısında makro F1 0,86 verir (hedef ≥ 0,80). Bu set küçüktür (84 satır) ve metinleri ile etiketleri bir yapay zeka asistanı tarafından yapıma göre yazılmıştır; gerçek sitelerdeki başarıyı göstermez ([ayrıntı ve sınırlar](fixtures/alt_text_labeled/README.md)). CLIP eşiği ve E5 boyutu dışındaki eşikler henüz kalibre edilmemiştir. Toplu tarama, API ve arayüz **planlanan** tasarımdır. Gereksinimlerin tamamı [docs/SRS.md](docs/SRS.md) dosyasındadır.
 
 ---
 
@@ -228,11 +228,23 @@ Güvenlik ve donanım ayrıntıları:
 
 ## Planlanan kullanım
 
-> Şu an çalışan komut `yanki scan` ve yalnızca `--format json` biçimidir. Diğer komutlar ve seçenekler hedeflenen arayüzü anlatır.
+> Çalışan komutlar `yanki scan`, `yanki compare` ve `yanki models download`. `yanki batch` ve REST API henüz yok.
 
-Şu an çalışan tarama:
+Şu an çalışanlar:
 
 ```bash
+# Üç biçimde rapor (html ve pdf için -o gerekir): ornek.json, ornek.html, ornek.pdf
+docker compose run --rm yanki yanki scan https://ornek.gov.tr -f json,html,pdf -o reports/ornek
+
+# CI: puan 80'in altındaysa ya da kritik bulgu varsa çıkış kodu 1
+docker compose run --rm yanki yanki scan https://ornek.gov.tr --min-score 80 --fail-on critical
+
+# İki taramanın önce/sonra karşılaştırması
+docker compose run --rm yanki yanki compare reports/once.json reports/sonra.json -o reports/fark.html
+
+# Puan ile bilinen hata yükünün Spearman ölçümü
+docker compose run --rm yanki python experiments/score_eval.py
+
 # Rapor standart çıktıya ya da -o ile dosyaya yazılır
 docker compose run --rm yanki yanki scan https://ornek.gov.tr -o reports/ornek.json
 
@@ -266,19 +278,13 @@ Planlanan komutlar:
 
 ### Komut satırı
 
-Komutlar konteyner içinde çalışır. Dışarıdan tek seferlik çalıştırmak için başlarına `docker compose run --rm yanki` eklenir:
+Komutlar konteyner içinde çalışır:
 
 ```bash
-# Tek sayfa tarama, birden çok rapor biçimi
-docker compose run --rm yanki yanki scan https://ornek.gov.tr --format json,html,pdf
-
-# URL listesini toplu tarama
+# URL listesini toplu tarama (Faz 5)
 docker compose run --rm yanki yanki batch siteler.txt
 
-# CI'da kullanım: puan 80'in altındaysa ya da kritik bulgu varsa başarısız ol
-docker compose run --rm yanki yanki scan https://ornek.gov.tr --min-score 80 --fail-on critical
-
-# Testler
+# Testler (çalışır)
 docker compose run --rm yanki pytest
 ```
 
@@ -337,10 +343,10 @@ compose.yaml         # geliştirme ortamı (mevcut)
 | --- | --- | --- | --- |
 | 0 | İskelet: repo, `pyproject.toml`, CI, `yanki scan` ile axe-core → JSON (Docker ortamı hazır) | TAR-01..05, KUR-01..03, RAP-01 (JSON), NFR-08/11/15 | ✅ Tamamlandı |
 | 1 | Klavye modülü ve Set B/C test sayfaları | KLV-01..10, NFR-04/05 | ✅ Tamamlandı |
-| 2 | Alt metin analizi ve model karşılaştırma deneyi | ALT-01..12, NFR-01/03/12/13 | ✅ Kod tamam; NFR-03 Set A'nın ayrılmış yarısında tutuyor (sınırlarıyla), PR bekliyor |
-| 3 | Puanlama, HTML/PDF rapor, CI eşikleri | PUA-01..05, RAP-01..06, CLI-01..04 | ⏳ Sıradaki |
+| 2 | Alt metin analizi ve model karşılaştırma deneyi | ALT-01..12, NFR-01/03/12/13 | ✅ Tamamlandı; NFR-03 Set A'nın ayrılmış yarısında tutuyor (sınırlarıyla) |
+| 3 | Puanlama, HTML/PDF rapor, CI eşikleri | PUA-01..05, RAP-01..06, CLI-01, CLI-03, CLI-04 | ✅ Tamamlandı ([sınırlar](docs/PUANLAMA.md)) |
 | 4 | REST API, SQLite, Streamlit demo | API-01..05, UI-01, UI-03..06 | Planlandı |
-| 5 | Toplu tarama, Lighthouse/WAVE karşılaştırması, CSV | KAR-01..05 | Planlandı |
+| 5 | Toplu tarama, Lighthouse/WAVE karşılaştırması, CSV | KAR-01..05, CLI-02 | Planlandı |
 | 6 | React + Vite arayüzü | UI-02 | Sonra |
 
 Klavye modülü, aracın en ayırt edici ve ML riski taşımayan parçası olduğu için alt metin analizinden önce yapılır.
@@ -390,6 +396,7 @@ Hedef donanım 8 çekirdekli CPU ve 16 GB RAM'dir. Bir hedef tutmazsa sapma ve o
 
 - [Yazılım Gereksinim Belirtimi (SRS)](docs/SRS.md): tüm fonksiyonel ve fonksiyonel olmayan gereksinimler, puanlama modeli, doğrulama protokolü ve riskler.
 - [CLAUDE.md](CLAUDE.md): yapay zeka destekli geliştirme için çalışma kuralları.
+- [Puanlama ve rapor](docs/PUANLAMA.md): formül, kararlar, Spearman sonucu ve sınırlar.
 - [Üçüncü taraf lisansları](docs/THIRD_PARTY_LICENSES.md): kilitli bağımlılıklar ve gömülü axe-core (NFR-15).
 
 ## Lisans

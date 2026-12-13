@@ -1,0 +1,13 @@
+# Demo arayüzü (UI-01). Kullanım istatistiği gönderilmez (NFR-07).
+[browser]
+gatherUsageStats = false
+
+[client]
+toolbarMode = "minimal"
+
+[server]
+headless = true
+
+[theme]
+base = "light"
+primaryColor = "#0a4a8f"

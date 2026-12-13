@@ -4,30 +4,55 @@
 #   docker compose run --rm yanki             # konteynerde kabuk aç
 #   docker compose run --rm yanki pytest      # testleri çalıştır
 #   docker compose run --rm yanki yanki scan https://ornek.gov.tr -o reports/ornek.json
+#   docker compose up api ui                  # REST API :8000 ve demo arayüzü :8501
 #
 # Kaynak kod bind mount ile bağlanır; kodda yapılan değişiklik yeniden
 # build gerektirmez. Yalnızca bağımlılık değişince build gerekir.
 
+x-yanki: &yanki
+  build: .
+  image: yanki:dev
+  working_dir: /app
+  volumes:
+    - .:/app
+    - yanki-models:/models
+  environment:
+    YANKI_DEVICE: cpu
+  # Chromium, varsayılan 64 MB /dev/shm ile çöker.
+  shm_size: "1gb"
+  init: true
+  # Yalıtım (NFR-09): ek yetki yok, tüm Linux yetenekleri kapalı.
+  security_opt:
+    - no-new-privileges:true
+  cap_drop:
+    - ALL
+
 services:
   yanki:
-    build: .
-    image: yanki:dev
-    working_dir: /app
-    volumes:
-      - .:/app
-      - yanki-models:/models
-    environment:
-      YANKI_DEVICE: cpu
-    # Chromium, varsayılan 64 MB /dev/shm ile çöker.
-    shm_size: "1gb"
-    init: true
-    # Yalıtım (NFR-09): ek yetki yok, tüm Linux yetenekleri kapalı.
-    security_opt:
-      - no-new-privileges:true
-    cap_drop:
-      - ALL
+    <<: *yanki
     stdin_open: true
     tty: true
+
+  # Kimlik doğrulama yoktur: portlar yalnızca ana makinenin 127.0.0.1 adresine açılır.
+  api:
+    <<: *yanki
+    command: uvicorn --factory yanki.api:create_app --host 0.0.0.0 --port 8000
+    ports:
+      - "127.0.0.1:8000:8000"
+
+  ui:
+    <<: *yanki
+    command: >-
+      streamlit run yanki/ui/streamlit_app.py
+      --server.address 0.0.0.0 --server.port 8501
+    environment:
+      YANKI_API_URL: http://api:8000
+      # Kullanım istatistiği kapalı; çalışma dizininden bağımsız (NFR-07).
+      STREAMLIT_BROWSER_GATHER_USAGE_STATS: "false"
+    ports:
+      - "127.0.0.1:8501:8501"
+    depends_on:
+      - api
 
 volumes:
   # İndirilen model ağırlıkları (BLIP, E5, CLIP, opus-mt) burada kalır.

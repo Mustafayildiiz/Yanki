@@ -5,13 +5,13 @@
 Yankı bir web sayfasını kendisi açar ve üç alanda denetler: WCAG 2.2 kuralları, görsel alt metinlerinin anlamı ve klavyeyle gezinme. Bulguların hepsi kanıta dayanır ve tek bir erişilebilirlik puanında toplanır.
 
 > [!NOTE]
-> **Durum: Faz 3 tamamlandı.** `yanki scan` bir URL'yi ya da yerel HTML dosyasını Chromium'da açar ve sayfayı üç modülle denetler:
+> **Durum: Faz 4 tamamlandı.** `yanki scan` bir URL'yi ya da yerel HTML dosyasını Chromium'da açar ve sayfayı üç modülle denetler:
 >
 > - **Kural kontrolü:** axe-core ile WCAG 2.2 A/AA kuralları.
 > - **Klavye testi:** gerçek tuş basımlarıyla Tab gezisi, odak göstergesi, odak sırası, klavye tuzağı, tıklanabilir ama odaklanamaz öğeler, Enter/Boşluk, modal ve atla bağlantısı.
 > - **Alt metin analizi:** eksik ve genel ifadeli alt metinler, görsel–metin uyumu (BLIP, çeviri, E5, CLIP), belirsiz bağlantı adları, alt metin dili.
 >
-> Bulgular üç alt puan ve bir genel puanda toplanır ([formül ve sınırlar](docs/PUANLAMA.md)). Sonuç JSON, HTML ve PDF rapor olarak yazılır; kanıt görüntüleri raporun yanındaki `evidence/` klasörüne konur. Alt metin sınıflandırması Set A'nın ayrılmış yarısında makro F1 0,86 verir (hedef ≥ 0,80). Bu set küçüktür (84 satır) ve metinleri ile etiketleri bir yapay zeka asistanı tarafından yapıma göre yazılmıştır; gerçek sitelerdeki başarıyı göstermez ([ayrıntı ve sınırlar](fixtures/alt_text_labeled/README.md)). CLIP eşiği ve E5 boyutu dışındaki eşikler henüz kalibre edilmemiştir. Toplu tarama, API ve arayüz **planlanan** tasarımdır. Gereksinimlerin tamamı [docs/SRS.md](docs/SRS.md) dosyasındadır.
+> Bulgular üç alt puan ve bir genel puanda toplanır ([formül ve sınırlar](docs/PUANLAMA.md)). Sonuç JSON, HTML ve PDF rapor olarak yazılır; kanıt görüntüleri raporun yanındaki `evidence/` klasörüne konur. Alt metin sınıflandırması Set A'nın ayrılmış yarısında makro F1 0,86 verir (hedef ≥ 0,80). Bu set küçüktür (84 satır) ve metinleri ile etiketleri bir yapay zeka asistanı tarafından yapıma göre yazılmıştır; gerçek sitelerdeki başarıyı göstermez ([ayrıntı ve sınırlar](fixtures/alt_text_labeled/README.md)). CLIP eşiği ve E5 boyutu dışındaki eşikler henüz kalibre edilmemiştir. REST API ve Streamlit demo arayüzü de çalışır. Toplu tarama ve karşılaştırma araçları **planlanan** tasarımdır. Gereksinimlerin tamamı [docs/SRS.md](docs/SRS.md) dosyasındadır.
 
 ---
 
@@ -140,12 +140,7 @@ flowchart TD
 
 Modeller **CPU'da** çalışacak şekilde tasarlanır. GPU yalnızca isteğe bağlı bir hızlandırmadır.
 
-**Henüz kesinleşmemiş model kararları.** Aşağıdaki seçimler etiketli veri seti (Set A) üzerinde karşılaştırılarak yapılacak ([SRS §8.3](docs/SRS.md#83-model-seçim-protokolü)). O zamana kadar hepsi yapılandırmadan değiştirilebilir kalır:
-
-- görsel açıklama: BLIP-base veya BLIP-2;
-- uyum yöntemi: önce çevirip standart CLIP veya doğrudan çok dilli CLIP;
-- E5 boyutu: small veya base (şu an varsayılan: base, Set A geliştirme yarısında seçildi);
-- çeviri modeli: `opus-mt-tr-en` veya `opus-mt-tc-big-tr-en`.
+**Seçilen model yapısı** (yapılandırmadan değiştirilebilir): BLIP-base görsel açıklaması, önce İngilizceye çevirip standart CLIP, multilingual-e5-base ve `opus-mt-tr-en`. Karşılaştırma [SRS §8.3](docs/SRS.md#83-model-seçim-protokolü) protokolüyle etiketli set (Set A) üzerinde yapıldı; adaylar arasında anlamlı fark çıkmadı.
 
 ## Puanlama
 
@@ -228,7 +223,7 @@ Güvenlik ve donanım ayrıntıları:
 
 ## Planlanan kullanım
 
-> Çalışan komutlar `yanki scan`, `yanki compare` ve `yanki models download`. `yanki batch` ve REST API henüz yok.
+> Çalışan komutlar `yanki scan`, `yanki compare` ve `yanki models download`, ayrıca REST API ve demo arayüzü. `yanki batch` henüz yok.
 
 Şu an çalışanlar:
 
@@ -297,7 +292,18 @@ Raporlar bind mount sayesinde proje klasörüne yazılır ve ana makineden doğr
 | 2 | Kullanım hatası |
 | 3 | Tarama yapılamadı |
 
-### REST API
+### REST API ve demo arayüzü
+
+```bash
+docker compose up api ui     # API http://127.0.0.1:8000, arayüz http://127.0.0.1:8501
+
+curl -X POST http://127.0.0.1:8000/scans -H "Content-Type: application/json" -d '{"url":"https://example.org/"}'
+```
+
+- Kimlik doğrulama **yoktur**; portlar yalnızca ana makinenin `127.0.0.1` adresine açılır. Ağa açmayın.
+- Yalnızca `http` ve `https` adresleri kabul edilir. Yerel ağ taraması istek gövdesinden açılamaz; sunucuda `YANKI_CONFIG` ile verilen dosyada `[scan] allow_private_network = true` gerekir.
+- Taramalar tek tek, sırayla çalışır.
+- Kayıtlar `scans/` klasöründedir (SQLite, raporlar, kanıt görüntüleri). Hepsini silmek için klasörü silin.
 
 | Uç nokta | Açıklama |
 | --- | --- |
@@ -305,6 +311,7 @@ Raporlar bind mount sayesinde proje klasörüne yazılır ve ana makineden doğr
 | `GET /scans/{id}` | Tarama durumunu ve genel puanı döner |
 | `GET /scans/{id}/findings` | Bulguları ciddiyete ve türe göre filtreleyerek listeler |
 | `GET /scans/{id}/report?format=` | JSON, HTML veya PDF rapor döner |
+| `GET /scans/{id}/evidence/{ad}` | Bulgu ekran görüntüsünü döner (SRS listesinde yok; UI-03 için) |
 | `GET /health` | Servisin ve model yüklemesinin durumunu döner |
 
 ## Depo yapısı
@@ -345,7 +352,7 @@ compose.yaml         # geliştirme ortamı (mevcut)
 | 1 | Klavye modülü ve Set B/C test sayfaları | KLV-01..10, NFR-04/05 | ✅ Tamamlandı |
 | 2 | Alt metin analizi ve model karşılaştırma deneyi | ALT-01..12, NFR-01/03/12/13 | ✅ Tamamlandı; NFR-03 Set A'nın ayrılmış yarısında tutuyor (sınırlarıyla) |
 | 3 | Puanlama, HTML/PDF rapor, CI eşikleri | PUA-01..05, RAP-01..06, CLI-01, CLI-03, CLI-04 | ✅ Tamamlandı ([sınırlar](docs/PUANLAMA.md)) |
-| 4 | REST API, SQLite, Streamlit demo | API-01..05, UI-01, UI-03..06 | Planlandı |
+| 4 | REST API, SQLite, Streamlit demo | API-01..05, UI-01, UI-03..06 | ✅ Tamamlandı |
 | 5 | Toplu tarama, Lighthouse/WAVE karşılaştırması, CSV | KAR-01..05, CLI-02 | Planlandı |
 | 6 | React + Vite arayüzü | UI-02 | Sonra |
 

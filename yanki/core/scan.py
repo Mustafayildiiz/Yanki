@@ -35,11 +35,13 @@ from playwright.async_api import TimeoutError as PlaywrightTimeoutError
 from yanki import __version__
 from yanki.config import YankiConfig
 from yanki.core.alttext import AltTextResult, CollectedImages, analyze, collect_images
+from yanki.core.alttext.backend import AltTextBackend
 from yanki.core.alttext.images import ImageCapture
 from yanki.core.collect import collect_elements
 from yanki.core.errors import ScanError, TargetError
 from yanki.core.keyboard import KeyboardResult, run_keyboard
 from yanki.core.netguard import GuardProxy, NetworkPolicy
+from yanki.core.progress import ProgressCallback, notify
 from yanki.core.rules import inject_axe, run_axe
 from yanki.core.schema import (
     AltTextReport,
@@ -77,8 +79,13 @@ async def run_scan(
     config: YankiConfig | None = None,
     *,
     policy: NetworkPolicy | None = None,
+    progress: ProgressCallback | None = None,
+    backend: AltTextBackend | None = None,
 ) -> ScanReport:
     """Bir hedefi tarar ve JSON'a hazır raporu döner.
+
+    ``progress``: aşama bildirimleri (UI-04). ``backend``: önceden yüklü alt
+    metin arka ucu; verilmezse tarama kendi arka ucunu yükler.
 
     Raises:
         TargetError: hedef geçersiz ya da politika gereği reddedildi.
@@ -130,8 +137,10 @@ async def run_scan(
                 # Görsel yanıtları gezinmeden önce dinlenir; alt metin modülü baytları
                 # yeni istek yapmadan bu yanıtlardan alır (NFR-08).
                 capture = ImageCapture(page) if config.alt_text.enabled else None
+                notify(progress, "loading")
                 response = await _navigate(page, tgt, config, proxy, warnings)
 
+                notify(progress, "rules")
                 frame_warnings = await _safe(inject_axe(page), "axe-core enjekte edilemedi")
                 warnings.extend(frame_warnings)
                 elements = await _safe(
@@ -156,9 +165,11 @@ async def run_scan(
                 )
                 collected: CollectedImages | None = None
                 if capture is not None:
+                    notify(progress, "images")
                     collected = await _collect_images(page, elements, capture, config, page_info)
                 keyboard: KeyboardResult | None = None
                 if config.keyboard.enabled:
+                    notify(progress, "keyboard")
                     keyboard = await _run_keyboard(page, tgt, config, proxy)
                     warnings.extend(keyboard.warnings)
                 browser_version = browser.version
@@ -171,7 +182,12 @@ async def run_scan(
     # klavye testinin zamanlama ve piksel ölçümleri CPU yarışından etkilenmez.
     alt: AltTextResult | None = None
     if collected is not None:
-        alt = await _analyze_alt_text(elements, collected, config, page_info.lang)
+        notify(progress, "alt_text")
+        alt = await _analyze_alt_text(
+            elements, collected, config, page_info.lang, progress, backend
+        )
+        total = len(alt.report.images)
+        notify(progress, "alt_text", total, total)
         warnings.extend(alt.warnings)
 
     artifacts = dict(keyboard.artifacts) if keyboard else {}
@@ -180,6 +196,7 @@ async def run_scan(
     findings = finalize_findings(
         findings + (keyboard.findings if keyboard else []) + (alt.findings if alt else [])
     )
+    notify(progress, "scoring")
     score = compute_score(
         findings,
         rules=rules_summary,
@@ -240,9 +257,19 @@ async def _analyze_alt_text(
     collected: CollectedImages,
     config: YankiConfig,
     page_lang: str | None,
+    progress: ProgressCallback | None,
+    backend: AltTextBackend | None,
 ) -> AltTextResult:
     try:
-        return await asyncio.to_thread(analyze, elements, collected, config, page_lang=page_lang)
+        return await asyncio.to_thread(
+            analyze,
+            elements,
+            collected,
+            config,
+            page_lang=page_lang,
+            backend=backend,
+            progress=progress,
+        )
     except Exception as exc:  # NFR-16: modül hatası taramayı durdurmaz
         return AltTextResult(
             report=AltTextReport(
